@@ -1,6 +1,39 @@
 # Orrery Fire tablet evidence
 
-Target: Orrery 1.2.2 (782), package `solar.orrery.android`.
+Target: Orrery 1.3.3 (789), package `solar.orrery.android`. Build 782 below is kept as the failed predecessor.
+
+## Build 789 — 2026-11-26
+
+Status: **Passed the one-hour foreground memory observation**; other exact-byte
+gates not rerun. The same signed file is the public direct download.
+
+- APK SHA-256: `0aaaad5c0480f5e026f528453adc42efb0933cd4d10832229fb17b032155a805`
+- Certificate SHA-256: `52320cb3df703842ea9a349cba6825349a04cbf7d6b33181b12be544d0fc772e` (same key as 782)
+- Source: `1c440a3` (PR 23). Built twice on separate runs with identical unsigned output, then signed.
+- Device: Amazon KFRASWI (Fire HD 8, 2024), Fire OS 8, serial `GVW3T505623706SG`. Upgraded
+  in place from 782; it launched and the System view fit the portrait screen.
+- Recorder: `scripts/fire-release-soak.mjs` with the installed hash checked first. Raw samples,
+  frames and the log are kept on the owner's build host, not in this repository.
+
+From 18:43:34Z to 19:43:35Z on November 26, 61 samples kept PID 5113, awake and
+in the foreground, with no crash or ANR recorded and thermal status 0. Battery
+temperature went from 24.5 to 34.7 °C. Total PSS went from 456,159 to 605,070 KB
+(peak 622,310); graphics from 310,852 to 436,884 KB. Ten-minute mean PSS values
+were 539,976; 566,257; 552,973; 557,278; 567,393; and 580,303 KB. Unlike 782,
+there is no steady climb, but the last bin is the highest, so a longer run would
+be needed to call it a plateau. After the hour the app was still rendering, and a
+tap closed the open selection card (`after-soak-tap.png` on the build host).
+
+The seven sampled frames show rendered scenes along the ambient tour: Earth with
+the Moon, Voyager 2, Dione's orbit, the Oort Cloud, Jupiter twice and Eris with
+Dysnomia. No label is cropped. The Voyager 2 frame is dominated by the large
+green spacecraft marker, because the tour stands 10 units from it (New Horizons
+looked the same after the hour); that is a framing question, not a memory one.
+
+Not rerun on these bytes: offline cold launch, sleep/wake, large text, reduced
+motion, VoiceView, and the five listing screenshots. No Amazon upload or
+submission is authorized by this record.
+
 
 ## Build 782 — 2026-09-05
 

@@ -5,10 +5,10 @@
 | Field | Value |
 |---|---|
 | Package | `solar.orrery.android` |
-| Version | `1.2.2 (782)` |
+| Version | `1.3.3 (789)` |
 | Device family | Fire tablets only |
-| Console state | No record as of 2026-09-04 |
-| Direct-download state | 1.2.2 (777) remains unchanged |
+| Console state | No record as of 2026-11-29 |
+| Direct-download state | 1.3.3 (789), the same signed file (November 26, 2026) |
 
 The earlier signed 777 artifact did not explicitly require a touchscreen.
 Build 778 introduced that filtering boundary; 779 preserved readable names
@@ -29,6 +29,15 @@ memory stability: PSS rose from 479,768 to 931,087 KB with no plateau. Keep 782
 private; investigate residual graphics growth and cropped close-up labels before
 a higher-code replacement earns fresh device and listing evidence.
 
+Build 789 (1.3.3, November 26, 2026) is that replacement. It is the signed file
+published as the direct download and on GitHub, built from `1c440a3` with the
+tour rework, screen-space picking, narrow-screen framing and capped scene labels.
+It passed the one-hour Fire observation: one process, awake and in the foreground
+throughout, ten-minute mean PSS between 540 and 580 MB (782 climbed from 540 to
+863 MB), no crash or ANR, thermal status 0. Details and what was not rerun are in
+`AMAZON-DEVICE-EVIDENCE.md`. No Amazon record exists yet; creating one is the
+owner's call.
+
 ## Build and verification
 
 Before building, preserve existing native artifacts outside `dist/`: Vite clears
@@ -44,7 +53,7 @@ scripts/android-release with-signing --profile orrery -- \
 ```
 
 Before device testing, verify APK and AAB signatures and checksums, package
-`solar.orrery.android`, version code 782, required touchscreen targeting, and
+`solar.orrery.android`, version code 789, required touchscreen targeting, and
 absence of Google Play Services.
 
 Listing copy and asset provenance are tracked in

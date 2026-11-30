@@ -25,9 +25,9 @@ describe('duoLayoutFor', () => {
     expect(duoLayoutFor({ hinge: true, pose: 'flat', axis: null, fold: null }, { width: 466, height: 678 })).toBeNull();
   });
 
-  it('keeps the book placement while a sideways inner screen lies flat', () => {
-    expect(duoLayoutFor({ hinge: true, pose: 'flat', axis: 'vertical', fold: null }, { width: 951, height: 669 }))
-      .toEqual({ kind: 'book', foldLeft: 455.5, foldRight: 495.5, width: 951 });
+  it('fills the screen with the scene while a sideways inner screen lies flat', () => {
+    // Flat, the shim names the axis of the inactive fold but reports no fold.
+    expect(duoLayoutFor({ hinge: true, pose: 'flat', axis: 'vertical', fold: null }, { width: 951, height: 669 })).toBeNull();
   });
 
   it('fills the screen with the scene while an upright inner screen lies flat', () => {

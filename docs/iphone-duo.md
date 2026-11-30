@@ -10,11 +10,15 @@ App Store yet.
   the crease. The control strip, the planet chip and its details card, and the
   bottom-anchored info panels stay on the lower half, the part resting on the
   table. Lying flat, the scene fills the screen again.
-- **Book** (inner screen sideways, fold down the middle) and **fully open
-  sideways**: the scene still fills the screen but centers on the left page, so
-  the Sun is off the crease. The control strip, the planet chip and its details
-  card move to the center of the right page. Both stay put when the hinge opens
-  fully, so nothing jumps.
+- **Book** (inner screen sideways, hinge bent, fold down the middle): the scene
+  still fills the screen but centers on the left page, so the Sun is off the
+  crease. The control strip, the planet chip and its details card move to the
+  center of the right page.
+- **Lying flat** (opened all the way), sideways or upright: the normal layout,
+  with the scene centered on the whole screen. Changed November 30, 2026: until
+  then a sideways inner screen lying flat kept the book placement, which put the
+  Sun about a quarter of the way across and cut off the outer orbits at the left
+  edge.
 - Everything else, on every other screen, is unchanged.
 
 ## How
@@ -27,8 +31,8 @@ App Store yet.
   Capacitor 8.
 - `src/lib/duoFold.ts` turns the fold state into a layout: tabletop needs an
   active horizontal fold with both halves at least 280 px; book needs an active
-  vertical fold (or a sideways inner screen lying flat) with both pages at least
-  340 px. Without `window.DuoFold`, which only the iOS shell provides, it
+  vertical fold with both pages at least 340 px. The shim's `axis`, named even
+  while the device lies flat, does not change the layout on its own. Without `window.DuoFold`, which only the iOS shell provides, it
   returns null and nothing changes.
 - `scene/DuoViewOffset.tsx` centers the scene in book pose with a camera view
   offset (`bookViewOffset`): the canvas is a window into a wider virtual view

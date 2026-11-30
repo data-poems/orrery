@@ -12,9 +12,8 @@
  * - book (fold down the screen): the scene keeps the full width but centers on
  *   the left page (a camera view offset), and the control strip and planet chip
  *   move to the right page, off the fold.
- * Fully open, the system reports no active fold. Held sideways the controls stay
- * on the right page anyway (the crease is still down the middle, and moving them
- * as the hinge opens would be noise); held upright the scene fills the screen.
+ * Fully open (lying flat), the system reports no active fold and the scene fills
+ * the screen centered, sideways or upright, as on any other large screen.
  */
 import { useEffect, useState } from 'react';
 
@@ -24,7 +23,8 @@ export interface DuoFoldRect { x: number; y: number; width: number; height: numb
 export interface DuoFoldState {
   hinge: boolean;
   pose: 'book' | 'laptop' | 'flat' | null;
-  /** Fold direction, reported even while the fold is inactive (lying flat). */
+  /** Fold direction, reported even while the fold is inactive (lying flat).
+   *  Not used for layout: only an active fold changes it. */
   axis?: 'vertical' | 'horizontal' | null;
   fold: DuoFoldRect | null;
 }
@@ -44,8 +44,6 @@ export type DuoLayout =
 export const MIN_TABLETOP_HALF = 280;
 /** The right page must hold the six-tile control strip (about 330 px). */
 export const MIN_BOOK_PAGE = 340;
-/** The inner screen's fold band is 40 pt down the middle; used while it lies flat. */
-export const FOLD_BAND = 40;
 
 export function duoLayoutFor(
   state: DuoFoldState | null | undefined,
@@ -53,14 +51,8 @@ export function duoLayoutFor(
 ): DuoLayout {
   if (!state?.hinge) return null;
   const f = state.fold;
-  if (!f) {
-    // Lying flat: keep the book placement on a sideways inner screen.
-    if (state.pose !== 'flat' || state.axis !== 'vertical') return null;
-    const foldLeft = (viewport.width - FOLD_BAND) / 2;
-    const foldRight = (viewport.width + FOLD_BAND) / 2;
-    if (foldLeft < MIN_BOOK_PAGE) return null;
-    return { kind: 'book', foldLeft, foldRight, width: viewport.width };
-  }
+  // Lying flat (or folded shut) there is no active fold: the normal layout.
+  if (!f) return null;
   if (state.pose === 'laptop' && f.width > f.height) {
     const foldTop = f.y;
     const foldBottom = f.y + f.height;

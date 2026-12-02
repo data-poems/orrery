@@ -1,16 +1,14 @@
 # Orrery
 
-[![Live](https://img.shields.io/badge/live-orrery.solar-blue)](https://orrery.solar)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue.svg)](https://www.typescriptlang.org/)
-[![Three.js](https://img.shields.io/badge/Three.js-r183-black.svg)](https://threejs.org/)
-[![App Store](https://img.shields.io/badge/App_Store-iPhone_and_iPad-blue)](https://apps.apple.com/us/app/solar-orrery/id6768309076)
-[![Android download](https://img.shields.io/badge/Android-direct_download-34A853)](https://dr.eamer.dev/downloads/apps/solar-orrery/)
-[![F-Droid repository](https://img.shields.io/badge/F--Droid-LocalType_releases_repo-1976D2)](https://dr.eamer.dev/downloads/fdroid/)
-
-From Earth to the Oort Cloud. Interactive, 41,000 stars (5,000 on phones), 88 constellations, real data, mostly live. Fake scales. Now in VR on Vision Pro, Quest, and more.
+Orrery is an interactive astronomy visualization for the web, iOS, Android, and
+WebXR headsets, from Earth to the Oort Cloud. It combines bundled catalogs and
+live data with scaled distances and sizes.
 
 **[orrery.solar](https://orrery.solar)**
+
+[App Store](https://apps.apple.com/us/app/solar-orrery/id6768309076) ·
+[Android download](https://dr.eamer.dev/downloads/apps/solar-orrery/) ·
+[F-Droid repository](https://dr.eamer.dev/downloads/fdroid/)
 
 ---
 
@@ -33,7 +31,7 @@ From Earth to the Oort Cloud. Interactive, 41,000 stars (5,000 on phones), 88 co
 
 ### Features
 
-- WebXR immersive mode: an **Enter VR** button appears on any WebXR headset and drops you inside the system — Apple Vision Pro (Safari), Meta Quest, Pico, and PCVR — with motion controllers, hand tracking, or pinch-to-select, whichever the headset reports
+- WebXR immersive mode: an **Enter VR** button appears on WebXR headsets (Apple Vision Pro with Safari, Meta Quest, Pico, and PCVR) and drops you inside the system with motion controllers, hand tracking, or pinch-to-select, whichever the headset reports
 - First-visit cinematic tour: one continuous 15-second flight from deep space to Earth, with a Skip tour button and an explicit Replay Cinematic Tour action in Controls
 - Stargazer mode with immersive constellation + starfield emphasis
 - Deep Space layer (Oort Cloud, spacecraft, nearby star markers, galaxy markers) can be toggled independently
@@ -87,22 +85,18 @@ React 19, TypeScript 5.9, Three.js (r183) via @react-three/fiber + @react-three/
 
 ## Android release
 
-Android build is in testing. The release pipeline has produced locally verified
-signed APK and AAB artifacts; store upload and physical-device validation remain
-manual release steps.
+Android version **1.3.3 (789)** is available as a signed direct download. It passed
+the one-hour Fire-tablet foreground memory observation on November 26, 2026,
+with no recorded crash or ANR and thermal status 0. Offline cold launch,
+sleep/wake, large text, reduced motion, VoiceView, and listing screenshots were
+not rerun on these exact bytes. An Amazon Appstore record had not been created
+as of November 29; store upload and submission remain manual steps.
 
-The Amazon Fire-tablet candidate advances the shared native build to **782** so
-its manifest requires a physical touchscreen, excludes Fire TV, and its WebView
-toggle buttons retain names in the Fire OS accessibility tree. Android hardware
-Back now dismisses in-app panels and selections before leaving the app. Controls
-grow and scale buttons wrap at enlarged system text sizes. It retains
-marketing version 1.2.2 and does not change the public direct-download catalog.
-Build 781 is blocked by its failed foreground memory-stability gate. The
-September 5 investigation reproduced a tour timer restart loop; its source fix
-is included in signed 782, but its completed hour still showed sustained memory
-growth (479,768 to 931,087 KB PSS). Both builds remain blocked from submission. See
-[`android/FIRE-GRAPHICS-INVESTIGATION.md`](android/FIRE-GRAPHICS-INVESTIGATION.md).
-See [`android/AMAZON-RELEASE.md`](android/AMAZON-RELEASE.md).
+Builds 781 and 782 failed the earlier memory-stability gate and remain blocked
+from submission. See [`android/AMAZON-DEVICE-EVIDENCE.md`](android/AMAZON-DEVICE-EVIDENCE.md)
+for current results, [`android/AMAZON-RELEASE.md`](android/AMAZON-RELEASE.md) for
+release steps, and [`android/FIRE-GRAPHICS-INVESTIGATION.md`](android/FIRE-GRAPHICS-INVESTIGATION.md)
+for the earlier tour-timer investigation.
 
 The Capacitor Android shell uses the same marketing version (`1.3.3`) as
 `package.json` and iOS, and the same positive native build number as iOS
@@ -185,7 +179,3 @@ MIT for the source code, see [LICENSE](LICENSE). Bundled data and assets under `
 (star catalogs, textures, orbital catalogs and similar files) are not covered by it; see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for their licenses and attribution.
 Planet textures are CC BY 4.0 (Solar System Scope). NASA/NOAA data is public domain.
-
-## Author
-
-**Luke Steuber** - [lukesteuber.com](https://lukesteuber.com) - [datapoems.io](https://datapoems.io)

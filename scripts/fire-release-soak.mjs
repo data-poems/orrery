@@ -7,7 +7,10 @@ import { resolve } from 'node:path';
 const [serial, expectedHash, output] = process.argv.slice(2);
 if (!serial || !/^[a-f0-9]{64}$/.test(expectedHash || '') || !output)
   throw new Error('Usage: node scripts/fire-release-soak.mjs SERIAL APK_SHA256 NEW_OUTPUT_DIRECTORY');
-const adb = process.env.ANDROID_ADB || '/Users/luke/Library/Android/sdk/platform-tools/adb';
+const androidSdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
+const adb = process.env.ANDROID_ADB || (androidSdk
+  ? resolve(androidSdk, 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb')
+  : 'adb');
 const pkg = 'solar.orrery.android';
 const dir = resolve(output);
 if (existsSync(dir)) throw new Error('Use a new evidence directory');

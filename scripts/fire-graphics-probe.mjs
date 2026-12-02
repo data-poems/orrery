@@ -5,7 +5,10 @@ import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 const [serial, output, duration = '600'] = process.argv.slice(2);
 if (!serial || !output || !/^\d+$/.test(duration)) throw new Error('Usage: node scripts/fire-graphics-probe.mjs SERIAL OUTPUT [SECONDS]');
-const adb = process.env.ANDROID_ADB || '/Users/luke/Library/Android/sdk/platform-tools/adb';
+const androidSdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT;
+const adb = process.env.ANDROID_ADB || (androidSdk
+  ? resolve(androidSdk, 'platform-tools', process.platform === 'win32' ? 'adb.exe' : 'adb')
+  : 'adb');
 const dir = resolve(output);
 mkdirSync(dir, { recursive: true });
 if (existsSync(`${dir}/samples.jsonl`)) throw new Error('Use a new output directory for every run');

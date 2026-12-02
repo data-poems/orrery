@@ -1,4 +1,4 @@
-# Amazon Appstore — Orrery Fire tablet
+# Amazon Appstore: Orrery Fire tablet
 
 ## Identity
 
@@ -44,13 +44,24 @@ Before building, preserve existing native artifacts outside `dist/`: Vite clears
 that directory during web assembly. Do not set `VITE_ORRERY_GRAPHICS_PROBE` for
 a release; its fixed tour shuffle and route logs are diagnostic-only.
 
+From the repository root, set `JAVA_HOME` to a JDK 17-21 installation and
+`ANDROID_HOME` to an Android SDK installation with platform 36. Configure signing
+with the ignored local properties file:
+
 ```sh
-cd /Users/luke/workspace/android-release-toolkit
-JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home \
-ANDROID_HOME=/Users/luke/Library/Android/sdk \
-scripts/android-release with-signing --profile orrery -- \
-  /bin/sh -c 'cd /Users/luke/workspace/orrery-app && pnpm android:release'
+cp android/keystore.properties.example android/keystore.properties
+# Fill in the keystore path and signing credentials locally.
+pnpm android:release
 ```
+
+The build also accepts `ORRERY_ANDROID_STORE_FILE`, `ORRERY_ANDROID_STORE_PASSWORD`,
+`ORRERY_ANDROID_KEY_ALIAS`, and `ORRERY_ANDROID_KEY_PASSWORD` from the environment.
+Without signing configuration it stages unsigned artifacts, which cannot be
+uploaded. See the README for signing and artifact staging details.
+
+The device recorders resolve ADB from `ANDROID_ADB` first, then the
+`platform-tools` directory under `ANDROID_HOME` or `ANDROID_SDK_ROOT`, then `adb`
+on `PATH`. Set `ANDROID_ADB` to override the executable location.
 
 Before device testing, verify APK and AAB signatures and checksums, package
 `solar.orrery.android`, version code 789, required touchscreen targeting, and

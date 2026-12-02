@@ -44,7 +44,7 @@ Before building, preserve existing native artifacts outside `dist/`: Vite clears
 that directory during web assembly. Do not set `VITE_ORRERY_GRAPHICS_PROBE` for
 a release; its fixed tour shuffle and route logs are diagnostic-only.
 
-From the repository root, set `JAVA_HOME` to a JDK 17-21 installation and
+From the repository root, set `JAVA_HOME` to a JDK 21 installation and
 `ANDROID_HOME` to an Android SDK installation with platform 36. Configure signing
 with the ignored local properties file:
 

@@ -60,5 +60,23 @@
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <!-- GoatCounter: page views of the orrery.solar entry pages only (no query, title or referrer).
+         Browser only: it returns early inside the iOS and Android apps, and
+         scripts/postbuild-ios-html.mjs removes this block from their builds. -->
+    <script>
+      (function () {
+        var cap = window.Capacitor;
+        if (cap && cap.isNativePlatform && cap.isNativePlatform()) return;
+        var counter = document.createElement('script');
+        counter.async = true;
+        counter.src = 'https://stats.dr.eamer.dev/count.js?v=20261102-pageviews';
+        counter.setAttribute('data-goatcounter', 'https://stats.dr.eamer.dev/count');
+        counter.setAttribute('data-goatcounter-pageviews', '');
+        counter.setAttribute('data-goatcounter-public-path', '/|/observatory|/observatory/');
+        counter.referrerPolicy = 'no-referrer';
+        document.head.appendChild(counter);
+      })();
+    </script>
+    <!-- /GoatCounter -->
   </body>
 </html>

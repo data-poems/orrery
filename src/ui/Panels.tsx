@@ -148,7 +148,7 @@ function AboutDialog({ open, onClose, accent, accentRgb }: {
   };
 
   const licenseNotes = [
-    { label: 'HYG star catalog · CC BY-SA 4.0', href: 'https://creativecommons.org/licenses/by-sa/4.0/' },
+    { label: 'HYG star catalog v4.1, filtered and converted · CC BY-SA 4.0', href: 'https://creativecommons.org/licenses/by-sa/4.0/' },
     { label: 'd3-celestial constellations · BSD-3-Clause', href: 'https://github.com/ofrohn/d3-celestial/blob/master/LICENSE' },
     { label: 'Solar System Scope textures · CC BY 4.0', href: 'https://creativecommons.org/licenses/by/4.0/' },
   ] as const;
@@ -162,7 +162,7 @@ function AboutDialog({ open, onClose, accent, accentRgb }: {
     { label: '95 comets · MPC CometEls.txt', href: 'https://minorplanetcenter.net/iau/Ephemerides/Comets/Soft03Cmt.txt' },
     { label: '113 meteor showers · IAU Meteor Data Center', href: 'https://www.ta3.sk/IAUC22DB/MDC2007/' },
     { label: '5 spacecraft · approximate distances for 2026, NASA/JPL', href: 'https://eyes.nasa.gov/apps/solar-system/#/home' },
-    { label: '2K/4K textures · Solar System Scope (CC BY 4.0)', href: 'https://www.solarsystemscope.com/textures/' },
+    { label: '2K/4K textures · Solar System Scope (CC BY 4.0), resized and re-encoded', href: 'https://www.solarsystemscope.com/textures/' },
   ] as const;
   const liveSources = [
     { label: 'Near-Earth objects · NASA NeoWs API', href: 'https://api.nasa.gov/' },

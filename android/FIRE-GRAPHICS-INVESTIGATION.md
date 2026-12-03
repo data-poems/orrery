@@ -1,4 +1,4 @@
-# Fire graphics investigation — 2026-09-05
+# Fire graphics investigation: 2026-09-05
 
 This is a debug-package comparison, not a signed release certification. Signed
 781 remains blocked, and public direct-download 777 is unchanged.
@@ -24,7 +24,7 @@ cache `orrery-fire-evidence/orbit-buffer-experiment/`, not in the release source
 
 ## Comparison protocol
 
-- Physical Amazon KFRASWI / Fire OS 8, serial `GVW3T505623706SG`.
+- Physical Amazon KFRASWI / Fire OS 8, serial `DEVICE_SERIAL`.
 - Isolated `solar.orrery.android.debug`; signed package remains installed.
 - Same dependency installation and original orbit renderer in both runs.
 - `VITE_ORRERY_GRAPHICS_PROBE=true` supplies a dedicated fixed-seed tour shuffle,
@@ -46,7 +46,7 @@ Baseline APK SHA-256:
 Scheduler-fix APK SHA-256:
 `6c3216549b3dbbf33914fe2b6276d21c9a04b25e73f9ceabf7d655912d877018`.
 
-Raw evidence lives in `/Users/luke/Library/Caches/orrery-fire-evidence/` under
+Raw evidence lives in `<evidence-directory>/` under
 `graphics-seeded-baseline/` and `graphics-seeded-fixed/`. The earlier
 `graphics-ab-baseline/` is exploratory, unseeded evidence only.
 
@@ -65,7 +65,7 @@ not the unequal final durations:
 | Graphics at ~600 seconds, KB | 647,928 | 483,160 |
 | Peak PSS across captured run, KB | 848,665 | 735,382 |
 | Retained route intervals below 1 second | 174 | 0 |
-| Retained fixed-route interval range | — | 9,934–10,074 ms |
+| Retained fixed-route interval range | Not applicable | 9,934–10,074 ms |
 
 At the common ten-minute mark, total PSS was 21.3% lower and graphics 25.4% lower.
 The fix's last sample at ~780 seconds was 704,497 KB PSS / 522,512 KB graphics.
@@ -84,7 +84,7 @@ Repeat with a fresh output directory using an archived debug APK (each run folde
 contains its exact `installed.apk`) and the instrumentation APK:
 
 ```sh
-node scripts/fire-graphics-probe.mjs GVW3T505623706SG /absolute/new/evidence-directory 600
+node scripts/fire-graphics-probe.mjs DEVICE_SERIAL ../orrery-evidence/new-run 600
 ```
 
 To build the current diagnostic app, set `VITE_ORRERY_GRAPHICS_PROBE=true` for

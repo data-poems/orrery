@@ -2,7 +2,10 @@
 
 Target: Orrery 1.3.3 (789), package `solar.orrery.android`. Build 782 below is kept as the failed predecessor.
 
-## Build 789 — 2026-11-26
+`DEVICE_SERIAL` is a placeholder. `<evidence-directory>` denotes a private archive
+outside the repository and the disposable `dist/` directory.
+
+## Build 789: 2026-11-26
 
 Status: **Passed the one-hour foreground memory observation**; other exact-byte
 gates not rerun. The same signed file is the public direct download.
@@ -10,7 +13,7 @@ gates not rerun. The same signed file is the public direct download.
 - APK SHA-256: `0aaaad5c0480f5e026f528453adc42efb0933cd4d10832229fb17b032155a805`
 - Certificate SHA-256: `52320cb3df703842ea9a349cba6825349a04cbf7d6b33181b12be544d0fc772e` (same key as 782)
 - Source: `1c440a3` (PR 23). Built twice on separate runs with identical unsigned output, then signed.
-- Device: Amazon KFRASWI (Fire HD 8, 2024), Fire OS 8, serial `GVW3T505623706SG`. Upgraded
+- Device: Amazon KFRASWI (Fire HD 8, 2024), Fire OS 8, serial `DEVICE_SERIAL`. Upgraded
   in place from 782; it launched and the System view fit the portrait screen.
 - Recorder: `scripts/fire-release-soak.mjs` with the installed hash checked first. Raw samples,
   frames and the log are kept on the owner's build host, not in this repository.
@@ -35,7 +38,7 @@ motion, VoiceView, and the five listing screenshots. No Amazon upload or
 submission is authorized by this record.
 
 
-## Build 782 — 2026-09-05
+## Build 782: 2026-09-05
 
 Status: **Failed foreground memory-stability gate; keep private**. Includes the ambient-tour
 timer lifetime fix. Ordinary random tour behavior is retained; diagnostic seed
@@ -45,13 +48,13 @@ and route logging are absent. Prior builds' physical evidence does not transfer.
 - AAB SHA-256: `d2c0c7aea2e275c8e70651730f8dea2337bd5b83e07dbe8ce194446986e66620`
 - Certificate SHA-256: `52320cb3df703842ea9a349cba6825349a04cbf7d6b33181b12be544d0fc772e`
 - Both signed artifacts and checksum/signing records are archived outside the
-  disposable web output at `/Users/luke/Library/Caches/orrery-fire-evidence/releases/782/`.
+  disposable web output at `<evidence-directory>/releases/782/`.
 - 34 web tests, ESLint, TypeScript/build, Android release unit tests and lint pass.
 - APK/AAB signatures, required touchscreen, package/version, and absence of GMS
   and diagnostic route markers verified. Signed upgrade cold-launched on Fire.
-- Device: Amazon KFRASWI, Fire OS 8 / Android 11, serial `GVW3T505623706SG`.
+- Device: Amazon KFRASWI, Fire OS 8 / Android 11, serial `DEVICE_SERIAL`.
 - Full-hour active-tour recorder: `scripts/fire-release-soak.mjs`; evidence at
-  `/Users/luke/Library/Caches/orrery-fire-evidence/782-soak-final/`.
+  `<evidence-directory>/782-soak-final/`.
   Installed APK read-back must match the above hash. Completion alone is not a
   memory pass: review the full PSS/graphics trend, frames, and final interaction.
 - Initial recorder attempts in `782-soak/` and `782-soak-verified/` were invalidated
@@ -87,7 +90,7 @@ fresh exact-byte gates. Do not treat the timer fix as a complete memory fix.
 Public direct build 777 is unchanged. No Amazon upload or submission is authorized
 by this evidence record.
 
-## Build 781 — 2026-09-04 (local date)
+## Build 781: 2026-09-04 (local date)
 
 Status: **Failed Fire stability gate**. Build 780 failed the Fire OS 200% text
 check: fixed-height controls overlapped and its five-column scale row overflowed.
@@ -101,7 +104,7 @@ transfers to these bytes.
 - AAB SHA-256: `e711dcc0f00abafb7477ffd4bd5fa8544f7e29e1659f999876611a9181a53be2`
 - Certificate SHA-256: `52320cb3df703842ea9a349cba6825349a04cbf7d6b33181b12be544d0fc772e`
 - Device: Amazon KFRASWI / Fire OS 8, Android 11 build `0030132734852`,
-  serial `GVW3T505623706SG`.
+  serial `DEVICE_SERIAL`.
 
 September 5 follow-up: the unchanged installed PID later fell to 581,195 KB PSS
 while another app was foreground. This does not overturn the foreground failure,
@@ -109,7 +112,7 @@ but it does not support calling the allocation growth permanently unbounded.
 The diagnostic build command cleared the local `dist/` staging shelf. The exact
 781 APK was recovered from the installed device and its original SHA-256 verified;
 the preserved copy is
-`/Users/luke/Library/Caches/orrery-fire-evidence/orrery-1.2.2-781-signed.apk`.
+`<evidence-directory>/orrery-1.2.2-781-signed.apk`.
 The old AAB checksum above is historical; that staged AAB was not recovered.
 Archive native artifacts outside `dist/` before running web-build commands.
 
@@ -163,7 +166,7 @@ That is an inference, not the established Fire root cause. A fix must use a new
 version code and earn fresh exact-byte device evidence.
 
 Samples, ten-minute frames, `memory-midrun.txt`, `memory-late-run.txt`, and the
-diagnostic note are in `/Users/luke/Library/Caches/orrery-fire-evidence/781-soak/`.
+diagnostic note are in `<evidence-directory>/781-soak/`.
 The bounded runner was `/tmp/orrery781-fire-soak.py`; it restored the timeout
 after completion. These files preserve the failure evidence and must not be
 misrepresented as a passed stability gate.
@@ -173,7 +176,7 @@ if it still owns that setting. Wi-Fi is enabled, airplane mode is disabled,
 font scale and animator duration are back to 1.0, and VoiceView is disabled.
 The original plugged-in stay-awake value remains 7.
 
-## Superseded build 780 automated evidence — 2026-09-04
+## Superseded build 780 automated evidence: 2026-09-04
 
 - [x] Signed APK/AAB staged and checksums recorded.
 - [x] Package/version, manifest, dependency graph, and certificate verified.
@@ -192,7 +195,7 @@ The original plugged-in stay-awake value remains 7.
   controls panel is rendered from the same parent-owned state Android Back
   closes.
 
-## Superseded build 779 evidence — 2026-09-04
+## Superseded build 779 evidence: 2026-09-04
 
 - APK SHA-256: `88658e2e884417d0fd1c4ed0992aef8e92b4381d514f56f76bdc3f6086e9337b`
 - AAB SHA-256: `799c242b20d881f53e22bb3343e5e613cfd2aa752021df0ed1524a70136d12fc`
@@ -201,8 +204,8 @@ The original plugged-in stay-awake value remains 7.
 Supplemental non-Fire accessibility preflight, 2026-09-04: the exact signed
 779 APK installed on a Pixel 9a (Android 16), was pulled back byte-for-byte with
 the recorded APK hash, and exposed zero `NAF` nodes in the Android accessibility
-tree. The two rebuilt toggle controls expose the names “Stargaze — sky and
-constellations” and “Start ambient tour.” This validates the regression fix but
+tree. The two rebuilt toggle controls expose names for Stargaze (sky and
+constellations) and Start ambient tour. This validates the regression fix but
 does not satisfy any Fire-specific checkbox below.
 
 The exact 779 APK was also installed and pulled back byte-for-byte on Amazon
@@ -214,7 +217,7 @@ passed. Hardware Back from a visibly open controls panel exited to Fire Launcher
 instead of dismissing the panel, so the partial soak and all screenshot evidence
 were invalidated. Build 780 adds the AndroidX Back dispatcher boundary.
 
-## Superseded build 778 evidence — 2026-09-04
+## Superseded build 778 evidence: 2026-09-04
 
 - APK SHA-256: `3002bb2a380d6c13ccdbc42929670e29a2c0ccacf47f13e40417029af951b799`
 - AAB SHA-256: `028a22aaa6f164201a13c88980a5f5d7198f57e62cc4e30857801332150b4485`
@@ -227,7 +230,7 @@ ambient-tour toggle buttons as unnamed focusable controls despite their ARIA
 labels. Build 779 kept redundant in-control text alternatives for Android
 WebView. No 778 device or screenshot evidence transferred to later bytes.
 
-## Superseded build 780 Fire device gate — 2026-09-04
+## Superseded build 780 Fire device gate: 2026-09-04
 
 - [x] APK/AAB SHA-256 and certificate SHA-256 recorded.
 - [x] Signed APK installed and pulled back byte-for-byte on Amazon KFRASWI,

@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Local environment configuration
+.env
+.env.*
+!.env.example
+
 # Android release signing secrets
 android/keystore.properties
 *.jks

@@ -42,6 +42,9 @@ export function RealAsteroidBelt({ jd, visible, onLoad }: { jd: number; visible:
     if (!visible || loaded) onLoad?.();
   }, [visible, loaded, onLoad]);
 
+  // A replacement mesh or dataset needs its first matrices even at the same JD.
+  useEffect(() => { lastJd.current = 0; }, [visible, data]);
+
   // Recompute positions when jd changes by >0.5 days
   useEffect(() => {
     if (!data || !meshRef.current || !visible) return;

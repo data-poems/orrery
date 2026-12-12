@@ -2,7 +2,7 @@
  * Celestial bodies — Sun, Planet, Moon, orbit rings, Saturn rings
  */
 
-import { useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import { Html, Line } from '@react-three/drei';
 import * as THREE from 'three';
@@ -15,7 +15,7 @@ import type { MoonDef } from '../data/moons';
 import {
   PICK_BODY, PICK_PARENT, PICK_RADIUS, PICK_RANK, PICK_SELECT,
   RANK_DWARF, RANK_MOON, RANK_PLANET, RANK_SUN,
-  labelCap, selectPicked,
+  labelCap, observeLabelFocus, selectPicked,
 } from '../lib/pick';
 
 /** Largest a body's name is drawn on screen, in CSS pixels of font size. */
@@ -35,6 +35,19 @@ const noRaycast = () => {};
 function useTextures() {
   const isMobile = useIsMobile();
   return useMemo(() => buildTextureUrls(isMobile), [isMobile]);
+}
+
+function useBodyLabel() {
+  const labelRef = useRef<HTMLButtonElement>(null);
+  const attachLabel = useCallback((button: HTMLButtonElement | null) => {
+    labelRef.current = button;
+    const unobserve = observeLabelFocus(button);
+    return () => {
+      unobserve?.();
+      labelRef.current = null;
+    };
+  }, []);
+  return { labelRef, attachLabel };
 }
 
 // ─── Sun ────────────────────────────────────────────────────────────────────────
@@ -161,7 +174,8 @@ export function Sun({
         style={{ pointerEvents: 'none' }}
         zIndexRange={[1, 0]}
       >
-        <div style={{
+        <button type="button" ref={observeLabelFocus} aria-label="Sol (Sun)" disabled={!onSelect}
+          onClick={e => { e.stopPropagation(); onSelect?.(); }} style={{
           color: 'rgba(255,220,160,0.9)',
           fontSize: 9,
           fontFamily: "'Cormorant Garamond', serif",
@@ -172,7 +186,7 @@ export function Sun({
           textShadow: '0 0 12px rgba(255,180,60,0.5)',
         }}>
           Sol
-        </div>
+        </button>
       </Html>
     </group>
   );
@@ -298,7 +312,7 @@ export function Planet({ planet, T, selected, onSelect, hovered, onHover, moonFo
   // (e.g., from Ceres trying to pick Jupiter). This is a minimum on-screen
   // radius converted into world units each frame.
   const MIN_PLANET_HIT_SCREEN_PX = MIN_HIT_SCREEN_PX;
-  const labelRef = useRef<HTMLDivElement>(null);
+  const { labelRef, attachLabel } = useBodyLabel();
   const labelCapRef = useRef(1);
   const effectiveLabelFactor = planet.isDwarf ? Math.min(labelDistanceFactor, 1.9) : labelDistanceFactor;
 
@@ -382,7 +396,7 @@ export function Planet({ planet, T, selected, onSelect, hovered, onHover, moonFo
         style={{ pointerEvents: 'none' }}
         zIndexRange={[1, 0]}
       >
-        <div ref={labelRef} style={{
+        <button type="button" ref={attachLabel} onClick={e => { e.stopPropagation(); onSelect(); }} style={{
           color: hovered || selected ? '#fff' : 'rgba(255,255,255,0.85)',
           fontSize: labelFontSize,
           fontFamily: "'Cormorant Garamond', serif",
@@ -394,7 +408,7 @@ export function Planet({ planet, T, selected, onSelect, hovered, onHover, moonFo
           transition: 'color 0.2s',
         }}>
           {planet.name}
-        </div>
+        </button>
       </Html>
     </group>
   );
@@ -429,7 +443,7 @@ export function Satellite({ moon, parentName, parentPos, jd, selected, onSelect,
   const labelFontSize = THREE.MathUtils.lerp(3.4, 8.2, labelScale / 1.05);
   const labelOffset = moon.radius + THREE.MathUtils.lerp(0.004, 0.012, labelScale / 1.05);
 
-  const labelRef = useRef<HTMLDivElement>(null);
+  const { labelRef, attachLabel } = useBodyLabel();
   const labelCapRef = useRef(1);
   const worldPos = useRef(new THREE.Vector3());
   const hitRef = useRef<THREE.Mesh>(null);
@@ -501,7 +515,8 @@ export function Satellite({ moon, parentName, parentPos, jd, selected, onSelect,
           style={{ pointerEvents: 'none' }}
           zIndexRange={[1, 0]}
         >
-          <div ref={labelRef} style={{
+          <button type="button" ref={attachLabel} disabled={!onSelect}
+            onClick={e => { e.stopPropagation(); onSelect?.(); }} style={{
             color: hovered || selected ? '#fff' : 'rgba(255,255,255,0.75)',
             fontSize: labelFontSize,
             fontFamily: "'Cormorant Garamond', serif",
@@ -514,7 +529,7 @@ export function Satellite({ moon, parentName, parentPos, jd, selected, onSelect,
             transition: 'color 0.2s',
           }}>
             {moon.name}
-          </div>
+          </button>
         </Html>
       </group>
     </group>

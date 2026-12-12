@@ -21,6 +21,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { calendarToJD } from '../src/lib/julianDate.ts';
 
 const INPUT = resolve(process.env.HOME!, 'data/celestial/mpc/CometEls.txt');
 const OUTPUT = resolve(import.meta.dirname, '..', 'public/data/comets.json');
@@ -42,18 +43,9 @@ function isNotable(name: string): boolean {
   return false;
 }
 
-// Convert calendar date to Julian Date
-function calToJD(y: number, m: number, d: number): number {
-  const a = Math.floor((14 - m) / 12);
-  const yy = y + 4800 - a;
-  const mm = m + 12 * a - 3;
-  return d + Math.floor((153 * mm + 2) / 5) + 365 * yy +
-    Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
-}
-
 // Current JD for filtering
 const now = new Date();
-const currentJD = calToJD(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate());
+const currentJD = calendarToJD(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate());
 
 interface CometRecord {
   name: string;
@@ -77,7 +69,7 @@ function parseEpoch(s: string): number {
     const y = parseInt(s.slice(0, 4));
     const m = parseInt(s.slice(4, 6));
     const d = parseInt(s.slice(6, 8));
-    return calToJD(y, m, d);
+    return calendarToJD(y, m, d);
   }
   return 0;
 }
@@ -112,7 +104,7 @@ function parseLine(line: string): CometRecord | null {
   // Clean up name: remove trailing reference info
   const name = nameRaw.replace(/\s{2,}.*$/, '').trim();
 
-  const tp_jd = calToJD(tpYear, tpMonth, Math.floor(tpDay)) + (tpDay % 1);
+  const tp_jd = calendarToJD(tpYear, tpMonth, Math.floor(tpDay)) + (tpDay % 1);
 
   return {
     name,

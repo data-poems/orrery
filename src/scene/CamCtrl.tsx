@@ -206,12 +206,19 @@ export default function CamCtrl({
     const len = Math.hypot(tx, ty, tz);
     if (len < 1e-6) return false;
     const back = 8;
-    const k = Math.max(0, (len - back) / len);
     tLook.current.set(tx, ty, tz);
-    tPos.current.set(tx * k, ty * k, tz * k);
+    if (focusTarget || camPreset?.follow !== undefined) {
+      // The sky follows the camera. Turn in place so aiming from Earth
+      // doesn't carry the observer out to the edge of the sky sphere.
+      tPos.current.copy(camera.position);
+      tLook.current.multiplyScalar(back / len).add(camera.position);
+    } else {
+      const k = Math.max(0, (len - back) / len);
+      tPos.current.set(tx * k, ty * k, tz * k);
+    }
     phaseRef.current = 'aiming';
     return true;
-  }, []);
+  }, [camera, camPreset, focusTarget]);
 
   useEffect(() => {
     settling.current = true;
@@ -407,7 +414,13 @@ export default function CamCtrl({
       ctrl.target.set(...look);
       tPos.current.copy(camera.position);
       tLook.current.copy(ctrl.target);
-    } else if (trackIdx !== null) {
+    } else if (settling.current && (phase === 'aiming' || trackIdx === null)) {
+      camera.position.lerp(tPos.current, posAlpha);
+      ctrl.target.lerp(tLook.current, lookAlpha);
+      if (camera.position.distanceTo(tPos.current) < settleThreshold) {
+        settling.current = false;
+      }
+    } else if (trackIdx !== null && phase !== 'aiming') {
       const pp = positions.get(trackIdx);
       if (pp) {
         const newTarget = newTargetRef.current.set(...pp);
@@ -438,12 +451,6 @@ export default function CamCtrl({
         }
         if (focusTarget !== null) prevTrackPos.current.copy(newTarget);
         else presetTrackPos.current.copy(newTarget);
-      }
-    } else if (phase === 'aiming' || settling.current) {
-      camera.position.lerp(tPos.current, posAlpha);
-      ctrl.target.lerp(tLook.current, lookAlpha);
-      if (camera.position.distanceTo(tPos.current) < settleThreshold) {
-        settling.current = false;
       }
     }
 
@@ -486,7 +493,7 @@ export default function CamCtrl({
       dampingFactor={0.08}
       minDistance={0.05}
       maxDistance={200000}
-      autoRotate={!inXR && !PREFERS_REDUCED_MOTION && !cinematic && (camPreset?.autoRotate || false)}
+      autoRotate={!inXR && !PREFERS_REDUCED_MOTION && !cinematic && !aimAtSphere && (camPreset?.autoRotate || false)}
       autoRotateSpeed={camPreset?.autoRotate ? 0.1 : 0}
       rotateSpeed={OBSERVATORY_MODE ? -1 : 1}
     />

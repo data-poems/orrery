@@ -2,6 +2,8 @@
 
 ## Current Objectives
 
+Roll back the date code and comet catalog together.
+
 Shared chrome follow-up (2026-09-05, source only): explicit Hide/Show replaces
 the four-second idle deadline; Explore/Sky/Tour are labelled, zoom controls are
 adjacent, and random destination lives in Explore. Mobile details stay above

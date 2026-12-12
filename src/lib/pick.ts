@@ -175,6 +175,22 @@ export function selectPicked(e: ThreeEvent<MouseEvent>): void {
   select?.();
 }
 
+// Observe the actual bounds after drei projects and scales each HTML label.
+// Only fully visible buttons belong in the tab order.
+let labelObserver: IntersectionObserver | undefined;
+export function observeLabelFocus(button: HTMLButtonElement | null) {
+  if (!button || typeof IntersectionObserver === 'undefined') return;
+  labelObserver ??= new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      const label = entry.target as HTMLButtonElement;
+      label.tabIndex = entry.isIntersecting && entry.intersectionRatio >= 1 ? 0 : -1;
+    }
+  }, { threshold: 1 });
+  button.tabIndex = -1;
+  labelObserver.observe(button);
+  return () => labelObserver?.unobserve(button);
+}
+
 /**
  * The factor that keeps a scene label from growing past `maxFontPx` on screen.
  * Labels scale with 1 / distance so they shrink with their body; close to a

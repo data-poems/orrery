@@ -9,7 +9,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
-import { solarLongitude, raDecTo3D, ECLIPTIC_TILT, DEG } from '../lib/kepler';
+import { solarLongitude, raDecTo3D, DEG } from '../lib/kepler';
 
 const BASE_PATH = import.meta.env.BASE_URL + 'data/';
 const METEOR_COLOR = '#ffbb33';
@@ -42,7 +42,7 @@ function RadiantMarker({ shower, active, selected, onSelect }: {
   shower: MeteorShower; active: boolean;
   selected: boolean; onSelect: () => void;
 }) {
-  const pos = useMemo(() => raDecTo3D(shower.ra, shower.dec, SPHERE_RADIUS, false), [shower.ra, shower.dec]);
+  const pos = useMemo(() => raDecTo3D(shower.ra, shower.dec, SPHERE_RADIUS), [shower.ra, shower.dec]);
   const size = active ? 2.5 : 1.2;
   const opacity = active ? 0.9 : 0.15;
 
@@ -146,7 +146,7 @@ export function MeteorField({ jd, visible, selMeteor, setSelMeteor, onLoad }: Me
 
   return (
     <group ref={groupRef}>
-      <group rotation={[ECLIPTIC_TILT, 0, 0]}>
+      <group>
         {showers.map(shower => (
           <RadiantMarker
             key={shower.iauNo}

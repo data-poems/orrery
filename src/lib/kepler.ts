@@ -7,6 +7,7 @@
  */
 
 import * as THREE from 'three';
+import { calendarToJD } from './julianDate';
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
@@ -66,9 +67,7 @@ const norm = (d: number) => ((d % 360) + 360) % 360;
 export function julianDate(date: Date): number {
   const y = date.getUTCFullYear(), m = date.getUTCMonth() + 1;
   const d = date.getUTCDate() + date.getUTCHours() / 24 + date.getUTCMinutes() / 1440 + date.getUTCSeconds() / 86400;
-  const a = Math.floor((14 - m) / 12);
-  const yy = y + 4800 - a, mm = m + 12 * a - 3;
-  return d + Math.floor((153 * mm + 2) / 5) + 365 * yy + Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+  return calendarToJD(y, m, d);
 }
 
 /**

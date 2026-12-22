@@ -4,8 +4,7 @@
  * Fetches `public/data/constellations.json` (GeoJSON-ish point features keyed by
  * IAU 3-letter abbreviations) once per session and exposes the constellation
  * centroid as either RA/Dec or a pre-rotated 3D position on the celestial
- * sphere used by Stars.tsx (radius ~300, ecliptic tilt NOT applied to match the
- * existing star/label rendering).
+ * sphere used by Stars.tsx (radius 300, including the same ecliptic tilt).
  *
  * Inputs: constellation id string (e.g. "And", "Ori").
  * Outputs: cached lookup tables resolved from the same JSON the scene uses.
@@ -55,7 +54,7 @@ function reduceSamples(samples: Array<[number, number]>): { ra: number; dec: num
   const decDeg = Math.asin(Math.max(-1, Math.min(1, uy))) * (180 / Math.PI);
   let raDeg = Math.atan2(-uz, ux) * (180 / Math.PI);
   if (raDeg < 0) raDeg += 360;
-  return { ra: raDeg, dec: decDeg, xyz: [ux * SPHERE_RADIUS, uy * SPHERE_RADIUS, uz * SPHERE_RADIUS] };
+  return { ra: raDeg, dec: decDeg, xyz: raDecTo3D(raDeg, decDeg, SPHERE_RADIUS) };
 }
 
 async function ensureLoaded(): Promise<void> {

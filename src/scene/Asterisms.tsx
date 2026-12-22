@@ -8,7 +8,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { ASTERISMS } from '../data/asterisms';
-import { raDecTo3D, ECLIPTIC_TILT } from '../lib/kepler';
+import { raDecTo3D } from '../lib/kepler';
 import { OBSERVATORY_MODE } from '../lib/mode';
 
 const SPHERE_RADIUS = 300;
@@ -25,14 +25,14 @@ export function AsterismField({ visible, onSelect }: { visible: boolean; onSelec
     for (const ast of ASTERISMS) {
       let cx = 0, cy = 0, cz = 0;
       for (let i = 0; i < ast.stars.length - 1; i++) {
-        const [x1, y1, z1] = raDecTo3D(ast.stars[i][0], ast.stars[i][1], SPHERE_RADIUS, false);
-        const [x2, y2, z2] = raDecTo3D(ast.stars[i + 1][0], ast.stars[i + 1][1], SPHERE_RADIUS, false);
+        const [x1, y1, z1] = raDecTo3D(ast.stars[i][0], ast.stars[i][1], SPHERE_RADIUS);
+        const [x2, y2, z2] = raDecTo3D(ast.stars[i + 1][0], ast.stars[i + 1][1], SPHERE_RADIUS);
         segments.push(x1, y1, z1, x2, y2, z2);
         cx += x1; cy += y1; cz += z1;
       }
       // Add last vertex to centroid
       const last = ast.stars[ast.stars.length - 1];
-      const [lx, ly, lz] = raDecTo3D(last[0], last[1], SPHERE_RADIUS, false);
+      const [lx, ly, lz] = raDecTo3D(last[0], last[1], SPHERE_RADIUS);
       cx += lx; cy += ly; cz += lz;
 
       const n = ast.stars.length;
@@ -69,7 +69,7 @@ export function AsterismField({ visible, onSelect }: { visible: boolean; onSelec
 
   return (
     <group ref={groupRef}>
-      <group rotation={[ECLIPTIC_TILT, 0, 0]}>
+      <group>
         <lineSegments geometry={lineGeo}>
           <lineDashedMaterial
             ref={matRef}
@@ -93,11 +93,10 @@ export function AsterismField({ visible, onSelect }: { visible: boolean; onSelec
               style={{ pointerEvents: onSelect ? 'auto' : 'none' }}
               zIndexRange={[1, 0]}
             >
-              <div
-                role={onSelect ? 'button' : undefined}
-                tabIndex={onSelect ? 0 : undefined}
+              <button
+                type="button"
+                disabled={!onSelect}
                 onClick={onSelect ? (e) => { e.stopPropagation(); onSelect(c.name); } : undefined}
-                onKeyDown={onSelect ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(c.name); } } : undefined}
                 style={{
                   color: 'rgba(255,220,160,0.85)',
                   fontSize: 14,
@@ -114,7 +113,7 @@ export function AsterismField({ visible, onSelect }: { visible: boolean; onSelec
                 }}
               >
                 {c.name}
-              </div>
+              </button>
             </Html>
           </group>
         ))}

@@ -5,6 +5,8 @@
  * Distances: AU for spacecraft, parsecs for stars, kpc for galaxies.
  */
 
+import { raDecTo3D } from '../lib/kepler';
+
 // ─── Oort Cloud ────────────────────────────────────────────────────────────────
 
 export const OORT_CLOUD = {
@@ -194,34 +196,12 @@ export const LOCAL_GROUP: GalaxyMarker[] = [
 
 // ─── Coordinate conversion ────────────────────────────────────────────────────
 
-const DEG = Math.PI / 180;
-const ECLIPTIC_TILT = 23.4 * DEG;
-
 /** Convert RA/Dec (degrees) + distance (AU) to heliocentric Three.js coords [x, y, z] */
 export function heliocentricXYZ(raDeg: number, decDeg: number, distAU: number): [number, number, number] {
-  const ra = raDeg * DEG;
-  const dec = decDeg * DEG;
-  // Equatorial → ecliptic rotation, then ecliptic → Three.js (x, z, -y)
-  const xEq = distAU * Math.cos(dec) * Math.cos(ra);
-  const yEq = distAU * Math.cos(dec) * Math.sin(ra);
-  const zEq = distAU * Math.sin(dec);
-  // Rotate by ecliptic tilt
-  const xEc = xEq;
-  const yEc = yEq * Math.cos(ECLIPTIC_TILT) + zEq * Math.sin(ECLIPTIC_TILT);
-  const zEc = -yEq * Math.sin(ECLIPTIC_TILT) + zEq * Math.cos(ECLIPTIC_TILT);
-  // Ecliptic → Three.js
-  return [xEc, zEc, -yEc];
+  return raDecTo3D(raDeg, decDeg, distAU);
 }
 
 /** Place direction marker on celestial sphere at given radius */
 export function raDecToSphere(raDeg: number, decDeg: number, r: number = 300): [number, number, number] {
-  const ra = raDeg * DEG;
-  const dec = decDeg * DEG;
-  const xEq = r * Math.cos(dec) * Math.cos(ra);
-  const yEq = r * Math.cos(dec) * Math.sin(ra);
-  const zEq = r * Math.sin(dec);
-  const xEc = xEq;
-  const yEc = yEq * Math.cos(ECLIPTIC_TILT) + zEq * Math.sin(ECLIPTIC_TILT);
-  const zEc = -yEq * Math.sin(ECLIPTIC_TILT) + zEq * Math.cos(ECLIPTIC_TILT);
-  return [xEc, zEc, -yEc];
+  return raDecTo3D(raDeg, decDeg, r);
 }

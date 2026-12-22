@@ -2,8 +2,8 @@
  * Celestial sphere — star field, constellation lines, labels, Milky Way
  *
  * All components anchor to camera position (not rotation) so they appear
- * infinitely far away. The group is tilted 23.4° to align the celestial
- * equator with the ecliptic plane used by the scene.
+ * infinitely far away. Coordinates include the ecliptic tilt before
+ * rendering so label culling and the sky use the same directions.
  *
  * Data: d3-celestial GeoJSON catalogs loaded at runtime from /orrery/data/
  */
@@ -16,7 +16,8 @@ import { ZODIAC_UNICODE } from '../data/constellation-symbols';
 import { OBSERVATORY_MODE } from '../lib/mode';
 import { IS_ANDROID } from '../lib/platform';
 import { useIsMobile } from '../ui/styles';
-import { raDecTo3D, ECLIPTIC_TILT, DEG } from '../lib/kepler';
+import { raDecTo3D, DEG } from '../lib/kepler';
+import { observeLabelFocus } from '../lib/pick';
 
 const SPHERE_RADIUS = 300;
 const BASE_PATH = import.meta.env.BASE_URL + 'data/';
@@ -103,7 +104,7 @@ function sphericalArcPoints(
   return points;
 }
 
-// ─── Camera-following group with ecliptic tilt ──────────────────────────────
+// ─── Camera-following group ──────────────────────────────
 
 function CelestialGroup({ children, visible }: { children: React.ReactNode; visible: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
@@ -116,9 +117,7 @@ function CelestialGroup({ children, visible }: { children: React.ReactNode; visi
 
   return (
     <group ref={groupRef} visible={visible}>
-      <group rotation={[ECLIPTIC_TILT, 0, 0]}>
-        {children}
-      </group>
+      {children}
     </group>
   );
 }
@@ -206,7 +205,7 @@ function useStarData(visible: boolean): StarData | null {
           const mag = f.properties.mag ?? 6;
           const bv = parseFloat(String(f.properties.bv ?? 0)) || 0;
 
-          const [x, y, z] = raDecTo3D(ra, dec, SPHERE_RADIUS, false);
+          const [x, y, z] = raDecTo3D(ra, dec, SPHERE_RADIUS);
           positions[i * 3] = x;
           positions[i * 3 + 1] = y;
           positions[i * 3 + 2] = z;
@@ -337,7 +336,6 @@ export function StarField({ visible, showDesignations, onLoad, selectedConstella
   // Pre-allocated vectors for culling (perf fix)
   const camDirRef = useRef(new THREE.Vector3());
   const starDirRef = useRef(new THREE.Vector3());
-  const tiltAxisRef = useRef(new THREE.Vector3(1, 0, 0));
 
   const geometry = useMemo(() => {
     if (!starData) return null;
@@ -393,7 +391,6 @@ export function StarField({ visible, showDesignations, onLoad, selectedConstella
       const vis = new Set<string>();
       for (const star of starData.namedStars) {
         starDirRef.current.set(star.pos[0], star.pos[1], star.pos[2]).normalize();
-        starDirRef.current.applyAxisAngle(tiltAxisRef.current, ECLIPTIC_TILT);
         if (starDirRef.current.dot(camDirRef.current) > threshold) {
           vis.add(star.name);
         }
@@ -409,7 +406,6 @@ export function StarField({ visible, showDesignations, onLoad, selectedConstella
       for (let i = 0; i < starData.bayerStars.length; i++) {
         const star = starData.bayerStars[i];
         starDirRef.current.set(star.pos[0], star.pos[1], star.pos[2]).normalize();
-        starDirRef.current.applyAxisAngle(tiltAxisRef.current, ECLIPTIC_TILT);
         if (starDirRef.current.dot(camDirRef.current) > threshold) {
           vis.add(i);
         }
@@ -597,8 +593,8 @@ function useConstellationLineData(): ColoredLineDataWithIds | null {
             for (let i = 0; i < lineString.length - 1; i++) {
               const [ra1, dec1] = lineString[i];
               const [ra2, dec2] = lineString[i + 1];
-              const start = raDecTo3D(ra1, dec1, SPHERE_RADIUS, false);
-              const end = raDecTo3D(ra2, dec2, SPHERE_RADIUS, false);
+              const start = raDecTo3D(ra1, dec1, SPHERE_RADIUS);
+              const end = raDecTo3D(ra2, dec2, SPHERE_RADIUS);
               const arc = sphericalArcPoints(start, end);
               for (let j = 0; j < arc.length - 1; j++) {
                 const p1 = arc[j];
@@ -792,6 +788,7 @@ export function ConstellationLines({ visible, focus, tourPulse = false, revealTi
 
 interface ConstellationCentroid {
   id: string;
+  labelId: string;
   latin: string;
   english: string;
   pos: [number, number, number];
@@ -816,9 +813,10 @@ function useConstellationCentroids(): ConstellationCentroid[] {
             if (seenIds.has(uid)) uid = `${uid}_${seenIds.size}`;
             seenIds.add(uid);
             const [r, g, b] = constellationColor(featureIdx, baseId);
-            const pos = raDecTo3D(coords[0], coords[1], SPHERE_RADIUS, false);
+            const pos = raDecTo3D(coords[0], coords[1], SPHERE_RADIUS);
             items.push({
-              id: uid,
+              id: baseId,
+              labelId: uid,
               latin: String(feature.properties.name ?? feature.id),
               english: feature.properties.en || '',
               pos,
@@ -857,7 +855,6 @@ export function ConstellationLabels({ visible, focus, tourPulse = false, revealT
   // Pre-allocated vectors to avoid GC pressure (perf fix — was creating new Vector3 every frame)
   const camDirRef = useRef(new THREE.Vector3());
   const dirRef = useRef(new THREE.Vector3());
-  const tiltAxisRef = useRef(new THREE.Vector3(1, 0, 0));
 
   useEffect(() => {
     if (!visible) {
@@ -925,9 +922,8 @@ export function ConstellationLabels({ visible, focus, tourPulse = false, revealT
     const vis = new Set<string>();
     for (const c of centroids) {
       dirRef.current.set(c.pos[0], c.pos[1], c.pos[2]).normalize();
-      dirRef.current.applyAxisAngle(tiltAxisRef.current, ECLIPTIC_TILT);
       if (dirRef.current.dot(camDirRef.current) > threshold) {
-        vis.add(c.id);
+        vis.add(c.labelId);
       }
     }
     if (!setsEqual(visibleLabelsRef.current, vis)) {
@@ -940,20 +936,24 @@ export function ConstellationLabels({ visible, focus, tourPulse = false, revealT
 
   return (
     <group ref={groupRef}>
-      <group rotation={[ECLIPTIC_TILT, 0, 0]}>
+      <group>
         {centroids.map(c => {
           const selected = selectedId === c.id;
           const dimmed = selectedId != null && !selected;
           return (
-          <group key={c.id} position={c.pos}>
-            {visibleLabels.has(c.id) && (
+          <group key={c.labelId} position={c.pos}>
+            {visibleLabels.has(c.labelId) && (
               <Html className="scene-label"
                 center
                 {...(focus ? {} : { distanceFactor: 80 })}
                 style={{ pointerEvents: onSelect ? 'auto' : 'none' }}
                 zIndexRange={[1, 0]}
               >
-                <div
+                <button
+                  type="button"
+                  ref={observeLabelFocus}
+                  disabled={!onSelect}
+                  aria-pressed={selected}
                   onClick={onSelect ? (e) => { e.stopPropagation(); onSelect(c.id); } : undefined}
                   style={{
                     color: selected ? accent : c.color,
@@ -1022,7 +1022,7 @@ export function ConstellationLabels({ visible, focus, tourPulse = false, revealT
                   )}
                   <span style={{ display: 'block', fontSize: focus ? 24 : 10, fontWeight: 400, fontStyle: 'normal', letterSpacing: focus ? 6 : 2, textTransform: 'uppercase' }}>{c.latin}</span>
                   {c.english && <span style={{ display: 'block', fontSize: focus ? 16 : 7, opacity: 0.68, marginTop: focus ? 4 : 2 }}>{c.english}</span>}
-                </div>
+                </button>
               </Html>
             )}
           </group>

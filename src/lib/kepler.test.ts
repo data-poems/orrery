@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { julianDate, planetXYZ, raDecTo3D, orbitPath, orbitPathEpoch, moonOrbitPath } from './kepler';
+import { jdToDate, julianDate, planetXYZ, raDecTo3D, orbitPath, orbitPathEpoch, moonOrbitPath } from './kepler';
+import { heliocentricXYZ, NEARBY_STARS, raDecToSphere } from '../data/deepspace';
 import type { PlanetDef } from './kepler';
 
 /** Minimal Earth/Mars/Jupiter defs (J2000 epoch) for golden-vector tests. */
@@ -46,6 +47,15 @@ describe('planetXYZ golden vectors', () => {
 });
 
 describe('raDecTo3D round-trip', () => {
+  it('aligns star and deep-space directions in the ecliptic frame', () => {
+    const star = raDecTo3D(101.287215, -16.716116, 1); // Sirius in stars.hyg-8.json
+    const { ra, dec } = NEARBY_STARS.find(s => s.name === 'Sirius A/B')!;
+    const marker = heliocentricXYZ(ra, dec, 1);
+    expect(dist(star, marker)).toBeLessThan(0.001); // rounded marker coordinates
+    expect(dist(raDecToSphere(ra, dec, 1), marker)).toBeLessThan(1e-12);
+    expect(raDecTo3D(90, 23.4, 1)[1]).toBeCloseTo(0, 12);
+  });
+
   it('places points on sphere radius', () => {
     const p = raDecTo3D(83.8, -5.4, 300, false);
     const r = Math.hypot(p[0], p[1], p[2]);
@@ -54,8 +64,16 @@ describe('raDecTo3D round-trip', () => {
 });
 
 describe('julianDate', () => {
-  it('matches J2000 noon', () => {
-    expect(julianDate(new Date('2000-01-01T12:00:00Z'))).toBeCloseTo(2451545.5, 2);
+  it('starts the Julian day at noon UTC', () => {
+    expect(julianDate(new Date('2000-01-01T00:00:00Z'))).toBe(2451544.5);
+    expect(julianDate(new Date('2000-01-01T12:00:00Z'))).toBe(2451545);
+  });
+
+  it('round-trips UTC dates at whole-second resolution', () => {
+    for (const iso of ['2000-01-01T00:00:00Z', '2000-01-01T12:00:00Z', '2024-02-29T23:59:59Z']) {
+      const date = new Date(iso);
+      expect(jdToDate(julianDate(date))).toEqual(date);
+    }
   });
 });
 

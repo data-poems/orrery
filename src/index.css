@@ -30,6 +30,8 @@ button { font-family: inherit; }
    sets this factor to hold them at 130 percent. Panels, cards and controls
    are not affected and follow the setting in full. */
 .scene-label { zoom: var(--scene-label-zoom, 1); }
+/* Keep native buttons the same size and appearance as the original label blocks. */
+.scene-label button { appearance: none; display: block; background: none; border: 0; line-height: inherit; }
 
 /* Pulse the controls edge handle briefly after the cinematic tour hands off,
    drawing the eye to where sky/constellation controls now live. */

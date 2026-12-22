@@ -18,6 +18,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { calendarToJD } from '../src/lib/julianDate.ts';
 
 const DISTANT_INPUT = resolve(process.env.HOME!, 'data/celestial/mpc/Distant.txt');
 const DISTANT_OUTPUT = resolve(import.meta.dirname, '..', 'public/data/distant-objects.json');
@@ -69,11 +70,7 @@ function packedEpochToJD(s: string): number {
     day = dayChar.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
   }
 
-  const a = Math.floor((14 - month) / 12);
-  const yy = year + 4800 - a;
-  const mm = month + 12 * a - 3;
-  return day + Math.floor((153 * mm + 2) / 5) + 365 * yy +
-    Math.floor(yy / 4) - Math.floor(yy / 100) + Math.floor(yy / 400) - 32045;
+  return calendarToJD(year, month, day);
 }
 
 function parseDistantLine(line: string): AsteroidRecord | null {

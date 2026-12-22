@@ -771,13 +771,8 @@ function OrreryInner() {
   const navigateBack = useCallback(() => {
     if (cinematic) {
       exitCinematic();
-      return;
+      return true;
     }
-    // Bail only when there's genuinely nothing to go back from. The Sun reaches
-    // selSun via a preset jump (handlePresetSelect) that resets navStack to the
-    // root, so a length check alone would wrongly block zooming back out of Sol.
-    if (navStack.length <= 1 && selMoonIdx === null && !selSun && selPlanet === null) return;
-
     if (selMoonIdx !== null) {
       setSelMoonIdx(null);
       setFocusTarget(prev => prev ? { planetIdx: prev.planetIdx, pos: prev.pos } : null);
@@ -804,13 +799,17 @@ function OrreryInner() {
       setCamIdx(camTarget);
       setNavStack(['Solar System']);
       scheduleReviewPromptAfterDismissal();
+    } else {
+      return false;
     }
-  }, [cinematic, navStack, scheduleReviewPromptAfterDismissal, selMoonIdx, selPlanet, selSun, exitCinematic]);
+    return true;
+  }, [cinematic, scheduleReviewPromptAfterDismissal, selMoonIdx, selPlanet, selSun, exitCinematic]);
 
   // Close the selected-body card without moving the camera (unlike navigateBack,
   // which zooms back out to the containing scale level). Used by the card's × so
   // you can dismiss the readout and stay where you are.
   const dismissSelection = useCallback(() => {
+    setNavStack(['Solar System']);
     setSelPlanet(null);
     setSelSun(false);
     setSelMoonIdx(null);
@@ -1094,6 +1093,8 @@ function OrreryInner() {
   useEffect(() => {
     const fn = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      // Let Space activate a focused scene label without pausing the clock.
+      if (e.key === ' ' && e.target instanceof HTMLButtonElement && e.target.closest('.scene-label')) return;
       // A dialog or the Controls panel that already handled this key (Escape
       // closes it) has the last word. Without this, Escape in About also went
       // back a level in the scene behind it, and closed the Controls panel
@@ -1184,6 +1185,11 @@ function OrreryInner() {
           setAimAtSphere(null);
           return;
         }
+        if (selConstellation) {
+          setSelConstellation(null);
+          setAimAtSphere(null);
+          return;
+        }
         // A selected body dismisses in place (no zoom-out); clear any sky-object
         // selection too. With nothing selected, Escape steps back a level.
         setSelNeo(null);
@@ -1202,7 +1208,7 @@ function OrreryInner() {
     };
     window.addEventListener('keydown', fn);
     return () => window.removeEventListener('keydown', fn);
-  }, [cinematic, panelOpen, navigateBack, handlePresetSelect, exitCinematic, startCinematicTour, selPlanet, selSun, selMoonIdx, dismissSelection, endSkyCues]);
+  }, [cinematic, panelOpen, navigateBack, handlePresetSelect, exitCinematic, startCinematicTour, selConstellation, selPlanet, selSun, selMoonIdx, dismissSelection, endSkyCues]);
 
   // Clicking during the tour skips it and leaves the camera where it is.
   const handleCinematicClick = useCallback(() => {
@@ -1241,11 +1247,7 @@ function OrreryInner() {
         return true;
       }
 
-      if (selPlanet !== null || selSun || selMoonIdx !== null || navStack.length > 1) {
-        navigateBack();
-        return true;
-      }
-      return false;
+      return navigateBack();
     };
 
     return () => {
@@ -1253,9 +1255,9 @@ function OrreryInner() {
       else delete window.__ORRERY_HANDLE_ANDROID_BACK__;
     };
   }, [
-    cinematic, exitCinematic, navStack.length, navigateBack, panelOpen,
-    selAsterism, selComet, selConstellation, selGalaxy, selMeteor, selMoonIdx,
-    selNearStar, selNeo, selPlanet, selSpacecraft, selSun,
+    cinematic, exitCinematic, navigateBack, panelOpen,
+    selAsterism, selComet, selConstellation, selGalaxy, selMeteor,
+    selNearStar, selNeo, selSpacecraft,
   ]);
 
   const accentRgb = theme.uiAccentRgb;
@@ -1441,7 +1443,7 @@ function OrreryInner() {
       <Canvas
         key={canvasKey}
         aria-label="Interactive 3D solar system. Select bodies with the on-screen controls or keyboard shortcuts."
-        role="img"
+        role="group"
         dpr={IS_ANDROID ? [1, 1.25] : [1, 1.5]}
         camera={{
           position: OBSERVATORY_MODE ? [1, 0.001, 0] : [0, 3, 4],
@@ -1475,6 +1477,8 @@ function OrreryInner() {
           // Clicking empty space dismisses a focused body in place — no zoom-out
           // (use the − tile or breadcrumb to actually zoom out).
           if (!cinematic && (selPlanet !== null || selSun || selMoonIdx !== null)) {
+            setSelConstellation(null);
+            setAimAtSphere(null);
             dismissSelection();
           }
         }}
@@ -1545,7 +1549,10 @@ function OrreryInner() {
         selPlanet={selPlanet}
         neoStatus={neoStatus} selNeo={selNeo} setSelNeo={handleNeoSelect}
         showNeo={showNeo}
-        selConstellation={selConstellation} setSelConstellation={setSelConstellation}
+        selConstellation={selConstellation} setSelConstellation={(id) => {
+          setSelConstellation(id);
+          if (id === null) setAimAtSphere(null);
+        }}
         selAsterism={selAsterism} setSelAsterism={setSelAsterism}
         cinematic={cinematic}
         tourChrome={tourChrome}

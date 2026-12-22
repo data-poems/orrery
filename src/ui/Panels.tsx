@@ -525,6 +525,8 @@ export default function Panels(props: PanelProps) {
     returnToControls.current = false;
     window.dispatchEvent(new CustomEvent('orrery:open-controls'));
   }, []);
+  const closeInfo = useCallback(() => closeDialog(() => setShowInfo(false)), [closeDialog]);
+  const closeShortcuts = useCallback(() => closeDialog(() => setShowShortcuts(false)), [closeDialog]);
   const shortcutsOpen = useRef(false);
   useEffect(() => {
     shortcutsOpen.current = showShortcuts;
@@ -533,7 +535,7 @@ export default function Panels(props: PanelProps) {
     const fromControls = (e: Event) => (e as CustomEvent<{ fromControls?: boolean } | null>).detail?.fromControls === true;
     const toggleShortcuts = (e: Event) => {
       // "?" pressed with the sheet open closes it the same way its button does.
-      if (shortcutsOpen.current) { closeDialog(() => setShowShortcuts(false)); return; }
+      if (shortcutsOpen.current) { closeShortcuts(); return; }
       returnToControls.current = fromControls(e);
       setShowShortcuts(true);
     };
@@ -544,16 +546,16 @@ export default function Panels(props: PanelProps) {
       window.removeEventListener('orrery:toggle-shortcuts', toggleShortcuts);
       window.removeEventListener('orrery:open-info', openInfo);
     };
-  }, [closeDialog]);
+  }, [closeShortcuts]);
   // Android's Back closes these dialogs before it does anything else.
   useEffect(() => {
     if (!showInfo) return;
-    return registerBackDismiss(() => closeDialog(() => setShowInfo(false)));
-  }, [showInfo, closeDialog]);
+    return registerBackDismiss(closeInfo);
+  }, [showInfo, closeInfo]);
   useEffect(() => {
     if (!showShortcuts) return;
-    return registerBackDismiss(() => closeDialog(() => setShowShortcuts(false)));
-  }, [showShortcuts, closeDialog]);
+    return registerBackDismiss(closeShortcuts);
+  }, [showShortcuts, closeShortcuts]);
   const sp = selPlanet !== null ? ALL_BODIES[selPlanet] : null;
   // One card at a time: a sky-object card takes the place of the body's card
   // until it is closed. Both sit in the same spot, so together they overlapped.
@@ -953,13 +955,13 @@ export default function Panels(props: PanelProps) {
       {/* ── About dialog ── */}
       <AboutDialog
         open={showInfo}
-        onClose={() => closeDialog(() => setShowInfo(false))}
+        onClose={closeInfo}
         accent={accent}
         accentRgb={accentRgb}
       />
       <ShortcutsSheet
         open={showShortcuts}
-        onClose={() => closeDialog(() => setShowShortcuts(false))}
+        onClose={closeShortcuts}
         accent={accent}
         accentRgb={accentRgb}
       />
@@ -991,6 +993,8 @@ export default function Panels(props: PanelProps) {
 
       {/* ── Screen reader announcements ── */}
       <div aria-live="polite" className="sr-only" role="status">
+        {selConstellation ? `Selected constellation ${CONSTELLATION_NAMES[selConstellation] ?? selConstellation}.` : ''}
+        {selAsterism ? `Selected asterism ${selAsterism}.` : ''}
         {selSun ? 'Selected Sun.' : ''}
         {sp ? `Selected ${sp.name}, ${sp.type}.` : ''}
         {selectedMoon ? `Selected moon ${selectedMoon.name}.` : ''}

@@ -16,6 +16,8 @@ export interface OrreryDiagSnapshot {
   positionsUpdatesPerSec: number;
   phase: string;
   cinematic: boolean;
+  /** Unit vector from the camera to its look-at point. */
+  lookDir?: [number, number, number];
 }
 
 type DiagListener = (snap: OrreryDiagSnapshot) => void;
@@ -43,6 +45,7 @@ export function subscribeOrreryDiag(fn: DiagListener): () => void {
 export function publishOrreryDiag(snap: OrreryDiagSnapshot): void {
   if (!isOrreryDiagEnabled()) return;
   lastSnap = snap;
+  (window as Window & { __ORRERY_DIAG_LAST__?: OrreryDiagSnapshot }).__ORRERY_DIAG_LAST__ = snap;
   listeners.forEach((fn) => fn(snap));
 }
 

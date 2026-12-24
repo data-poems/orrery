@@ -1,14 +1,15 @@
 /*
  * Observatory opening tour: captions and the one small button that skips,
- * steps or replays it. The camera work is the app's own constellation aim;
- * this component only says which constellation is up next.
+ * steps or replays it. This component says which constellation is up next
+ * and when its caption shows; the camera controller makes the slow pan.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   OBSERVATORY_TOUR_LEAD,
   OBSERVATORY_TOUR_LEAD_MS,
   OBSERVATORY_TOUR_STOPS,
-  OBSERVATORY_TOUR_STOP_MS,
+  OBSERVATORY_TOUR_GLIDE_MS,
+  OBSERVATORY_TOUR_HOLD_MS,
   claimObservatoryTour,
 } from '../lib/observatoryTour';
 
@@ -33,6 +34,8 @@ export default function ObservatoryTour({ ready, reducedMotion, quiet, onStop, o
   // null: not playing. LEAD: the opening line. 0 and up: a stop.
   const [step, setStep] = useState<number | null>(null);
   const [manual, setManual] = useState(false);
+  // The stop whose pan has ended, so its caption can show.
+  const [arrivedStep, setArrivedStep] = useState<number | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const autoTried = useRef(false);
   const active = step !== null;
@@ -45,6 +48,7 @@ export default function ObservatoryTour({ ready, reducedMotion, quiet, onStop, o
 
   const start = useCallback((stepByStep: boolean) => {
     setManual(stepByStep);
+    setArrivedStep(null);
     setStep(stepByStep ? 0 : LEAD);
   }, []);
 
@@ -59,16 +63,22 @@ export default function ObservatoryTour({ ready, reducedMotion, quiet, onStop, o
 
   useEffect(() => { onActiveChange(active); }, [active, onActiveChange]);
 
-  // Each stop aims the camera; the automatic tour moves on by itself.
+  // Each stop aims the camera; the automatic tour moves on by itself. A stop
+  // with a constellation is a slow pan first, then its caption; under reduced
+  // motion (stepped by hand) the camera is placed and the caption shows at once.
   useEffect(() => {
     if (step === null) return;
-    if (step >= 0) onStop(OBSERVATORY_TOUR_STOPS[step].id);
+    const aim = step >= 0 ? OBSERVATORY_TOUR_STOPS[step].id : null;
+    const glideMs = aim && !manual ? OBSERVATORY_TOUR_GLIDE_MS : 0;
+    // On the last stop the camera stays where the tour left it.
+    if (aim) onStop(aim);
     if (manual) return;
-    const id = window.setTimeout(() => {
+    const arrive = glideMs ? window.setTimeout(() => setArrivedStep(step), glideMs) : 0;
+    const next = window.setTimeout(() => {
       if (step >= last) end();
       else setStep(step + 1);
-    }, step === LEAD ? OBSERVATORY_TOUR_LEAD_MS : OBSERVATORY_TOUR_STOP_MS);
-    return () => window.clearTimeout(id);
+    }, step === LEAD ? OBSERVATORY_TOUR_LEAD_MS : glideMs + OBSERVATORY_TOUR_HOLD_MS + (aim ? 0 : 600));
+    return () => { window.clearTimeout(arrive); window.clearTimeout(next); };
   }, [step, manual, last, end, onStop]);
 
   // Any touch, drag, scroll or key hands the sky back.
@@ -90,6 +100,7 @@ export default function ObservatoryTour({ ready, reducedMotion, quiet, onStop, o
   }, [active, end]);
 
   const stop = step !== null && step >= 0 ? OBSERVATORY_TOUR_STOPS[step] : null;
+  const arrived = manual || !stop?.id || arrivedStep === step;
   const title = step === LEAD ? OBSERVATORY_TOUR_LEAD : stop?.title ?? '';
   const line = stop?.line ?? '';
   const buttonLabel = !active ? 'Tour' : !manual ? 'Skip tour' : step === last ? 'End tour' : 'Next';
@@ -101,7 +112,7 @@ export default function ObservatoryTour({ ready, reducedMotion, quiet, onStop, o
       <div className="sr-only" role="status" aria-live="polite">
         {active ? (line ? `${title}: ${line}.` : `${title}.`) : ''}
       </div>
-      {active && (
+      {active && arrived && (
         <div
           key={step}
           aria-hidden="true"

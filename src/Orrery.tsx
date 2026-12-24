@@ -35,6 +35,7 @@ import { useDuoLayout } from './lib/duoFold';
 import { neoFeedUrlForDay } from './lib/neoFeed';
 import { OBSERVATORY_MODE } from './lib/mode';
 import ObservatoryTour from './ui/ObservatoryTour';
+import { OBSERVATORY_TOUR_GLIDE_MS } from './lib/observatoryTour';
 import { IS_ANDROID } from './lib/platform';
 import { PREFERS_REDUCED_MOTION } from './lib/motion';
 import { claimFirstVisitCinematic } from './lib/launchExperience';
@@ -1407,6 +1408,7 @@ function OrreryInner() {
       selConstellationId={selConstellation}
       accentColor={theme.uiAccent}
       aimAtSphere={aimAtSphere}
+      aimGlideMs={observatoryTourActive ? OBSERVATORY_TOUR_GLIDE_MS : undefined}
       pointFocus={pointFocus}
       constellationFocus={constellationFocus}
       cinematic={cinematic}

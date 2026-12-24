@@ -1,6 +1,6 @@
 /*
  * The Observatory's opening tour: a short lead line, then a few constellations
- * the camera turns to, one caption each. It plays once per browser, never
+ * the camera pans to, one caption each. It plays once per browser, never
  * under reduced motion, and can be replayed from the Tour button.
  */
 
@@ -21,7 +21,10 @@ export const OBSERVATORY_TOUR_STOPS: ObservatoryTourStop[] = [
 ];
 
 export const OBSERVATORY_TOUR_LEAD_MS = 3200;
-export const OBSERVATORY_TOUR_STOP_MS = 4400;
+/** One slow pan from a constellation to the next. */
+export const OBSERVATORY_TOUR_GLIDE_MS = 4000;
+/** How long a caption stays once the pan has arrived. */
+export const OBSERVATORY_TOUR_HOLD_MS = 2600;
 
 const SEEN_STORAGE_ID = 'orrery.observatory-tour-seen.v1';
 

@@ -34,6 +34,7 @@ import OrreryDiagOverlay from './ui/OrreryDiagOverlay';
 import { useDuoLayout } from './lib/duoFold';
 import { neoFeedUrlForDay } from './lib/neoFeed';
 import { OBSERVATORY_MODE } from './lib/mode';
+import ObservatoryTour from './ui/ObservatoryTour';
 import { IS_ANDROID } from './lib/platform';
 import { PREFERS_REDUCED_MOTION } from './lib/motion';
 import { claimFirstVisitCinematic } from './lib/launchExperience';
@@ -249,6 +250,9 @@ function OrreryInner() {
   const [selComet, setSelComet] = useState<CometDef | null>(null);
   const [selMeteor, setSelMeteor] = useState<MeteorShower | null>(null);
   const [constellationFocus, setConstellationFocus] = useState(OBSERVATORY_MODE);
+  // The Observatory's own opening tour (captions over a few constellation aims).
+  const [observatoryTourActive, setObservatoryTourActive] = useState(false);
+  const [observatoryEnteredState, setObservatoryEnteredState] = useState(false);
   const [speed] = useState(1);
   const [simTime, setSimTime] = useState(new Date());
   const [playing, setPlaying] = useState(true);
@@ -633,7 +637,16 @@ function OrreryInner() {
     // One-time observatory entry, guarded by the ref above — not a cascading render.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     exitCinematic({ kind: 'preset', label: 'Earth Observer' });
+    setObservatoryEnteredState(true);
   }, [sceneReady, exitCinematic]);
+
+  const handleObservatoryTourStop = useCallback((id: string | null) => {
+    setSelAsterism(null);
+    setSelNearStar(null);
+    setSelGalaxy(null);
+    setSelConstellation(id);
+    if (id === null) setAimAtSphere(null);
+  }, []);
 
   // Prefetch tour-essential datasets when cinematic starts
   useEffect(() => {
@@ -1555,6 +1568,7 @@ function OrreryInner() {
         }}
         selAsterism={selAsterism} setSelAsterism={setSelAsterism}
         cinematic={cinematic}
+        quietCards={observatoryTourActive}
         tourChrome={tourChrome}
         navStack={navStack}
         onZoomOut={navigateBack}
@@ -1569,6 +1583,16 @@ function OrreryInner() {
         currentAreaLabel={currentAreaLabel}
         hudVisible={hudActive}
       />
+
+      {OBSERVATORY_MODE && (
+        <ObservatoryTour
+          ready={observatoryEnteredState}
+          reducedMotion={PREFERS_REDUCED_MOTION}
+          quiet={selConstellation !== null || selAsterism !== null || selNearStar !== null || selGalaxy !== null}
+          onStop={handleObservatoryTourStop}
+          onActiveChange={setObservatoryTourActive}
+        />
+      )}
 
       {!OBSERVATORY_MODE && (
         <SidePanel

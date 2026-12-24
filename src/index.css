@@ -72,6 +72,12 @@ a:focus-visible,
   border-color: rgba(255, 255, 255, 0.8);
 }
 
+.observatory-tour-button:hover { color: #fff !important; }
+.observatory-tour-button:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.8);
+  outline-offset: -2px;
+}
+
 /* Screen reader only */
 .sr-only {
   position: absolute;

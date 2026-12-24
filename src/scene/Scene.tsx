@@ -91,6 +91,7 @@ export interface SceneProps {
    * orient the user toward a rolled constellation.
    */
   aimAtSphere?: [number, number, number] | null;
+  aimGlideMs?: number;
   pointFocus?: { pos: [number, number, number]; dist: number } | null;
   onUserGrabDuringCinematic?: () => void;
 }
@@ -103,7 +104,7 @@ export default function Scene({
   constellationFocus, cinematic, cinematicPlaying, cinematicRunId, onCinematicPhase, onCinematicDone, viewAspect, onMoonSelect, selMoonIdx, onCameraDistance, cameraDistance, camPreset,
   showBodyGlyphs = false,
   selComet, setSelComet, selMeteor, setSelMeteor,
-  selSpacecraft, setSelSpacecraft, selNearStar, setSelNearStar, selGalaxy, setSelGalaxy, onSunSelect, aimAtSphere,
+  selSpacecraft, setSelSpacecraft, selNearStar, setSelNearStar, selGalaxy, setSelGalaxy, onSunSelect, aimAtSphere, aimGlideMs,
   pointFocus,
   onConstellationSelect, onAsterismSelect,
   selConstellationId, accentColor, onUserGrabDuringCinematic,
@@ -256,6 +257,7 @@ export default function Scene({
         camPreset={camPreset}
         onCameraDistance={handleCameraDistance}
         aimAtSphere={aimAtSphere}
+        aimGlideMs={aimGlideMs}
         pointFocus={pointFocus}
         onUserGrabDuringCinematic={onUserGrabDuringCinematic}
         jd={jd}

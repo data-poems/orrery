@@ -454,6 +454,8 @@ export interface PanelProps {
   selConstellation: string | null; setSelConstellation: (id: string | null) => void;
   selAsterism: string | null; setSelAsterism: (name: string | null) => void;
   cinematic: boolean;
+  /** The Observatory tour is playing: its captions stand in for the constellation card. */
+  quietCards?: boolean;
   /** The tour's title may show: the loading card has gone. */
   tourChrome: boolean;
   navStack: string[];
@@ -481,7 +483,7 @@ export default function Panels(props: PanelProps) {
     selPlanet, neoStatus, selNeo, setSelNeo, showNeo,
     selConstellation, setSelConstellation,
     selAsterism, setSelAsterism,
-    cinematic, tourChrome, navStack,
+    cinematic, quietCards = false, tourChrome, navStack,
     selMoonIdx, cameraDistance,
     selComet, setSelComet, selMeteor, setSelMeteor,
     selSun,
@@ -655,7 +657,7 @@ export default function Panels(props: PanelProps) {
         />
       )}
       {/* ── Sky-object info cards (rendered as floating bokehCards) ── */}
-      {selConstellation && MYTHOLOGY[selConstellation] && !cinematic && (() => {
+      {selConstellation && MYTHOLOGY[selConstellation] && !cinematic && !quietCards && (() => {
         const info = MYTHOLOGY[selConstellation];
         return (
           <InfoPanel

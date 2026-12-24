@@ -63,6 +63,9 @@ export interface CamCtrlProps {
   camPreset?: CamPreset | null;
   onCameraDistance?: (d: number) => void;
   aimAtSphere?: [number, number, number] | null;
+  /** Turn to a sky aim as one eased pan lasting this long, instead of cutting
+   *  to it. Used by the Observatory tour. Ignored under reduced motion. */
+  aimGlideMs?: number;
   onUserGrabDuringCinematic?: () => void;
   jd: number;
   /** Fly-to-any-point focus for non-planet bodies (spacecraft, comets,
@@ -85,6 +88,7 @@ export default function CamCtrl({
   camPreset,
   onCameraDistance,
   aimAtSphere,
+  aimGlideMs,
   onUserGrabDuringCinematic,
   jd,
   pointFocus,
@@ -127,6 +131,14 @@ export default function CamCtrl({
   // Cinematic tour state: seconds into the flight, the pose the camera had
   // when the flight began (a replay swings in from there), the phase last
   // announced, and whether the landing was reported.
+  // An eased pan toward a sky aim (see aimGlideMs): pan and tilt angles at the
+  // start and end, seconds elapsed and seconds in all. `glidedAim` remembers
+  // that the last aim was reached this way, so dropping it leaves the view
+  // where the pan ended.
+  const glide = useRef<{ theta0: number; dTheta: number; phi0: number; dPhi: number; radius: number; t: number; dur: number } | null>(null);
+  const glidedAim = useRef(false);
+  const aimGlideMsRef = useRef(aimGlideMs);
+  aimGlideMsRef.current = aimGlideMs;
   const tourT = useRef(0);
   const tourEntry = useRef<OrbitPose | null>(null);
   const tourPhase = useRef(-1);
@@ -225,15 +237,43 @@ export default function CamCtrl({
     lastTargetChange.current = performance.now();
     frameSinceTargetRef.current = 0;
 
+    const hadGlidedAim = glidedAim.current;
+    glidedAim.current = false;
+    glide.current = null;
+
     // The tour writes the camera itself every frame (see useFrame).
     if (cinematic) return;
 
     if (aimAtSphere && planAimAtSphere(aimAtSphere)) {
       observeUserTook.current = false;
+      const ctrl = ctrlRef.current;
+      const glideMs = aimGlideMsRef.current ?? 0;
+      const turnsInPlace = Boolean(focusTarget) || camPreset?.follow !== undefined;
+      if (ctrl && glideMs > 0 && turnsInPlace && !PREFERS_REDUCED_MOTION) {
+        // One slow pan: ease the pan and tilt angles from where the camera
+        // looks now to the aim, the short way round. The frame loop moves the
+        // look-at point; nothing is cut.
+        const from = new THREE.Spherical().setFromVector3(ctrl.target.clone().sub(camera.position));
+        const to = new THREE.Spherical().setFromVector3(tLook.current.clone().sub(camera.position));
+        const dTheta = THREE.MathUtils.euclideanModulo(to.theta - from.theta + Math.PI, Math.PI * 2) - Math.PI;
+        glide.current = { theta0: from.theta, dTheta, phi0: from.phi, dPhi: to.phi - from.phi, radius: to.radius, t: 0, dur: glideMs / 1000 };
+        glidedAim.current = true;
+        return;
+      }
       // Snap orientation: camera looks at the celestial-sphere target instantly,
       // then drifts into position. This is the "pan first, travel second" rule.
-      const ctrl = ctrlRef.current;
       if (ctrl) ctrl.target.copy(tLook.current);
+      return;
+    }
+
+    if (hadGlidedAim && !aimAtSphere && !focusTarget && !pointFocus && camPreset?.follow !== undefined) {
+      // The tour let go of its aim: leave the view where the pan left it
+      // instead of cutting back to the preset's own look-at point.
+      const ctrl = ctrlRef.current;
+      tPos.current.copy(camera.position);
+      if (ctrl) tLook.current.copy(ctrl.target);
+      settling.current = false;
+      observeUserTook.current = true;
       return;
     }
 
@@ -310,6 +350,7 @@ export default function CamCtrl({
       }
       settling.current = false;
       observeUserTook.current = true;
+      glide.current = null;
     };
     ctrl.addEventListener('start', stop);
     return () => ctrl.removeEventListener('start', stop);
@@ -416,8 +457,19 @@ export default function CamCtrl({
       tLook.current.copy(ctrl.target);
     } else if (settling.current && (phase === 'aiming' || trackIdx === null)) {
       camera.position.lerp(tPos.current, posAlpha);
-      ctrl.target.lerp(tLook.current, lookAlpha);
-      if (camera.position.distanceTo(tPos.current) < settleThreshold) {
+      const g = glide.current;
+      if (g) {
+        // A long frame must not skip the pan ahead.
+        g.t = Math.min(g.dur, g.t + Math.min(dt, 0.05));
+        const k = g.t / g.dur;
+        const e = k * k * k * (k * (k * 6 - 15) + 10);
+        const phi = THREE.MathUtils.clamp(g.phi0 + g.dPhi * e, 0.02, Math.PI - 0.02);
+        ctrl.target.setFromSphericalCoords(g.radius, phi, g.theta0 + g.dTheta * e).add(camera.position);
+        if (k >= 1) glide.current = null;
+      } else {
+        ctrl.target.lerp(tLook.current, lookAlpha);
+      }
+      if (!glide.current && camera.position.distanceTo(tPos.current) < settleThreshold) {
         settling.current = false;
       }
     } else if (trackIdx !== null && phase !== 'aiming') {
@@ -479,6 +531,7 @@ export default function CamCtrl({
         positionsUpdatesPerSec: getPositionsUpdatesPerSec(),
         phase: phaseRef.current,
         cinematic,
+        lookDir: ctrl.target.clone().sub(camera.position).normalize().toArray() as [number, number, number],
       });
     }
 

@@ -8,7 +8,7 @@ live data with scaled distances and sizes.
 
 [App Store](https://apps.apple.com/us/app/solar-orrery/id6768309076) ·
 [Android download](https://dr.eamer.dev/downloads/apps/solar-orrery/) ·
-[F-Droid repository](https://dr.eamer.dev/downloads/fdroid/)
+[F-Droid](https://f-droid.org/packages/solar.orrery.android/)
 
 ---
 

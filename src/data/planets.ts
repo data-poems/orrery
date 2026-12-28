@@ -56,12 +56,14 @@ const PLANETS: PlanetDef[] = [
 
 // ─── Dwarf planets (JPL Horizons, J2000 epoch) ─────────────────────────────────
 // Secular rates set to zero (not published for minor bodies).
-// LR derived from Kepler's third law: LR = 36000 / a^1.5 deg/century.
+// Ceres and Eris: osculating elements from Horizons for 2000-01-01 12:00 TDB,
+// with L = node + argument of perihelion + mean anomaly and LR = mean motion
+// in degrees per day x 36525.
 
 const DWARF_PLANETS: PlanetDef[] = [
   {
-    name: 'Ceres', a: 2.7658, e: 0.0756, I: 10.594, L: 230.20, wBar: 152.83, omega: 80.31,
-    aR: 0, eR: 0, IR: 0, LR: 7829.5, wR: 0, oR: 0,
+    name: 'Ceres', a: 2.7665, e: 0.07838, I: 10.583, L: 160.594, wBar: 154.417, omega: 80.494,
+    aR: 0, eR: 0, IR: 0, LR: 7823.47, wR: 0, oR: 0,
     radius: 0.015, tex: 'mercury' as TexKey, color: '#a0a0a0', period: 1681,
     isDwarf: true,
     distAU: '2.77', moons: 0, type: 'Dwarf Planet', surfaceTemp: '-106\u00b0C', gravity: '0.28 m/s\u00b2',
@@ -74,8 +76,8 @@ const DWARF_PLANETS: PlanetDef[] = [
     distAU: '39.48', moons: 5, type: 'Dwarf Planet', surfaceTemp: '-230\u00b0C', gravity: '0.62 m/s\u00b2',
   },
   {
-    name: 'Eris', a: 67.864, e: 0.4361, I: 44.04, L: 204.16, wBar: 187.52, omega: 35.88,
-    aR: 0, eR: 0, IR: 0, LR: 64.39, wR: 0, oR: 0,
+    name: 'Eris', a: 68.140, e: 0.43251, I: 43.741, L: 21.264, wBar: 186.974, omega: 36.129,
+    aR: 0, eR: 0, IR: 0, LR: 64.002, wR: 0, oR: 0,
     radius: 0.02, tex: 'mercury' as TexKey, color: '#e0ddd5', period: 203830,
     isDwarf: true,
     distAU: '67.67', moons: 1, type: 'Dwarf Planet', surfaceTemp: '-243\u00b0C', gravity: '0.82 m/s\u00b2',

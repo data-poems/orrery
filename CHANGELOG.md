@@ -6,6 +6,13 @@ All notable changes to Orrery are documented here.
 
 ### Fixed
 
+- The Explore panel fits a phone screen without scrolling and is as tall as
+  its contents instead of the whole window. Views are five across; the
+  random destination, the tour, the eight things to show and About are two
+  across, each an outlined button that fills in while it is on. It was one
+  full-width row per item, 912 pixels of content in a full-height drawer. Its
+  title reads Explore, matching the tile that opens it.
+- The Explore tile's glyph is a compass. It was a settings gear.
 - The Pale Blue Dot line sits clear of the control bar. On a phone its
   attribution ran into the top of the bar.
 - The six controls at the bottom are one set: each a glyph over a caption, 48

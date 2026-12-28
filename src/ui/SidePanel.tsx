@@ -1,19 +1,20 @@
 /*
  * SidePanel — the full controls as a slide-in panel from the right edge.
  *
- * Opened by the bottom cluster's ≡ tile (or the `m` key) via the
- * `orrery:toggle-controls` window event — there's no edge handle anymore. A
- * light backdrop closes on click-out; Escape closes and restores focus. The
- * common controls (zoom, tour, dice, sky) live on the BottomCluster; this panel
- * holds the rest: scale presets, sky, the layer toggles, and About.
+ * Opened by the bottom strip's Explore tile (or the `m` key) via the
+ * `orrery:toggle-controls` window event. A light backdrop closes on click-out;
+ * Escape closes and restores focus. The common controls (zoom, sky, tour) live
+ * on the BottomCluster; this panel holds the rest: where to go (scale views,
+ * a random destination, the opening tour), what to show (sky and layers), and
+ * About.
  *
- * Interior is a single aligned grid: every row is [glyph | label | indicator]
- * so labels and ●/○ markers line up regardless of text length.
+ * Laid out to fit a phone screen without scrolling: outlined buttons in
+ * wrapping rows, five across for the views and two across for the rest.
  */
 import { hideBackgroundFromAssistiveTech } from '../lib/modalBackground';
 import { useEffect } from 'react';
 import { PREFERS_REDUCED_MOTION } from '../lib/motion';
-import { CloseIcon, StarIcon } from './icons';
+import { CloseIcon } from './icons';
 import { isTouchPrimary } from './styles';
 
 export interface SidePanelProps {
@@ -57,7 +58,7 @@ function PlayIcon() {
 
 export default function SidePanel({ accent, onAction, layerState, open, onOpenChange }: SidePanelProps) {
 
-  // Open/close via the shared window event (bottom-cluster ≡ tile, m key).
+  // Open/close via the shared window event (Explore tile, m key).
   useEffect(() => {
     const onToggle = () => onOpenChange(!open);
     const onOpen = () => onOpenChange(true);
@@ -99,22 +100,37 @@ export default function SidePanel({ accent, onAction, layerState, open, onOpenCh
 
   const heading: React.CSSProperties = {
     color: 'rgba(255,255,255,0.58)', fontSize: 10, letterSpacing: 2, fontWeight: 400,
-    textTransform: 'uppercase', margin: '20px 0 8px',
+    textTransform: 'uppercase', margin: '16px 0 6px',
   };
-  // Aligned 3-column row: [28px glyph][flex label][22px indicator].
-  const row = (active: boolean): React.CSSProperties => ({
-    display: 'flex', alignItems: 'center', gap: 12, width: '100%', minHeight: 48,
-    padding: '10px 4px', cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left',
-    background: 'transparent', border: 'none',
-    borderBottom: '1px solid rgba(255,255,255,0.07)',
+  // Every control in the panel is one of these: an outlined button at least
+  // 48 tall with no fixed height, so enlarged text grows it. They sit in
+  // wrapping rows, two or five across, and fall to one a row when text is
+  // large enough to need it.
+  const wrapRow: React.CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 6 };
+  const button = (active: boolean, basis: string): React.CSSProperties => ({
+    display: 'flex', alignItems: 'center', gap: 8, minHeight: 48, minWidth: 48, maxWidth: '100%',
+    flex: `1 1 ${basis}`, padding: '8px 10px', borderRadius: 8, cursor: 'pointer',
+    fontFamily: 'inherit', fontSize: 14, lineHeight: 1.25, letterSpacing: 0.3, textAlign: 'left',
+    overflowWrap: 'anywhere',
+    background: active ? `color-mix(in srgb, ${accent} 12%, transparent)` : 'transparent',
+    border: `1px solid ${active ? accent : 'rgba(255,255,255,0.16)'}`,
     color: active ? accent : 'rgba(255,255,255,0.85)',
-    transition: PREFERS_REDUCED_MOTION ? 'none' : 'color 0.18s',
+    transition: PREFERS_REDUCED_MOTION ? 'none' : 'color 0.18s, border-color 0.18s, background 0.18s',
   });
-  const glyphCell: React.CSSProperties = { width: 28, flexShrink: 0, display: 'grid', placeItems: 'center', fontSize: 15 };
-  const labelCell: React.CSSProperties = { flex: 1, minWidth: 0, overflowWrap: 'anywhere', fontSize: 14, lineHeight: 1.35, letterSpacing: 0.4 };
-  const markCell: React.CSSProperties = { width: 22, flexShrink: 0, textAlign: 'center', fontSize: 15 };
+  const half = 'calc(50% - 3px)';
+  const glyphCell: React.CSSProperties = { width: 16, flexShrink: 0, display: 'grid', placeItems: 'center' };
+  const labelCell: React.CSSProperties = { flex: 1, minWidth: 0 };
+  // On/off mark: a filled or open dot, so state does not rest on color alone.
+  const mark = (on: boolean): React.CSSProperties => ({
+    width: 8, height: 8, flexShrink: 0, borderRadius: '50%', boxSizing: 'border-box',
+    background: on ? 'currentColor' : 'transparent', border: '1.5px solid currentColor', opacity: on ? 1 : 0.55,
+  });
 
   const act = (a: string, arg?: string, close = false) => { onAction(a, arg); if (close) onOpenChange(false); };
+  const toggles: ReadonlyArray<{ label: string; on: boolean; run: () => void }> = [
+    { label: 'Sky and constellations', on: !!layerState.sky, run: () => act('toggleSky') },
+    ...LAYERS.map(l => ({ label: l.label, on: !!layerState[l.arg], run: () => act('layer', l.arg) })),
+  ];
 
   return (
     <>
@@ -134,11 +150,14 @@ export default function SidePanel({ accent, onAction, layerState, open, onOpenCh
         inert={!open}
         onClick={(e) => e.stopPropagation()}
         style={{
-          position: 'fixed', top: 0, right: 0, bottom: 0, zIndex: 46,
-          width: 'min(86vw, 320px)',
-          padding: '20px 18px calc(env(safe-area-inset-bottom,0px) + 20px)',
-          paddingTop: 'calc(env(safe-area-inset-top,0px) + 20px)',
-          paddingRight: 'calc(18px + env(safe-area-inset-right,0px))',
+          // As tall as its contents, not the screen: the scene stays visible
+          // below it. Scrolls only if large text makes it taller than the window.
+          position: 'fixed', top: 0, right: 0, maxHeight: '100dvh', boxSizing: 'border-box', zIndex: 46,
+          borderBottom: '1px solid rgba(255,255,255,0.12)', borderBottomLeftRadius: 14,
+          width: 'min(88vw, 320px)',
+          padding: '10px 14px calc(env(safe-area-inset-bottom,0px) + 14px)',
+          paddingTop: 'calc(env(safe-area-inset-top,0px) + 10px)',
+          paddingRight: 'calc(14px + env(safe-area-inset-right,0px))',
           background: 'rgba(8,11,22,0.92)', borderLeft: '1px solid rgba(255,255,255,0.12)',
           backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
           overflowY: 'auto',
@@ -149,7 +168,7 @@ export default function SidePanel({ accent, onAction, layerState, open, onOpenCh
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <span style={{ minWidth: 0, overflowWrap: 'anywhere', fontSize: 20, letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(255,255,255,0.7)' }}>Controls</span>
+          <span style={{ minWidth: 0, overflowWrap: 'anywhere', fontSize: 18, letterSpacing: 2, textTransform: 'uppercase', color: 'rgba(255,255,255,0.7)' }}>Explore</span>
           <button type="button" aria-label="Close controls" onClick={() => onOpenChange(false)}
             style={{
               width: 48, height: 48, flexShrink: 0, borderRadius: 8, cursor: 'pointer', display: 'grid', placeItems: 'center',
@@ -160,60 +179,43 @@ export default function SidePanel({ accent, onAction, layerState, open, onOpenCh
           </button>
         </div>
 
-        <h3 style={heading}>Explore</h3>
-        <button type="button" style={row(false)} onClick={() => act('dice', undefined, true)}>
-          <span aria-hidden="true" style={glyphCell}><ArrowUpRightIcon /></span>
-          <span style={labelCell}>Random destination</span>
-        </button>
-        <button type="button" style={row(false)} onClick={() => act('tour', undefined, true)}>
-          <span aria-hidden="true" style={glyphCell}><PlayIcon /></span>
-          <span style={labelCell}>Replay cinematic tour</span>
-          <span style={markCell} />
-        </button>
-
-        <h3 style={heading}>Scale</h3>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        <h3 style={{ ...heading, marginTop: 4 }}>Go to</h3>
+        <div style={wrapRow}>
           {VIEW_PRESETS.map(p => (
             <button key={p} type="button" onClick={() => act('preset', p, true)}
-              style={{
-                minHeight: 48, minWidth: 48, maxWidth: '100%', flex: '1 0 auto', padding: '8px 6px', overflowWrap: 'anywhere', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit',
-                fontSize: 11.5, letterSpacing: 0.3,
-                background: 'transparent', border: '1px solid rgba(255,255,255,0.16)', color: 'rgba(255,255,255,0.85)',
-              }}>{p}</button>
+              style={{ ...button(false, '48px'), justifyContent: 'center', textAlign: 'center', padding: '8px 4px', fontSize: 13 }}>{p}</button>
           ))}
         </div>
+        <div style={{ ...wrapRow, marginTop: 6 }}>
+          <button type="button" style={button(false, half)} onClick={() => act('dice', undefined, true)}>
+            <span aria-hidden="true" style={glyphCell}><ArrowUpRightIcon /></span>
+            <span style={labelCell}>Random destination</span>
+          </button>
+          <button type="button" style={button(false, half)} onClick={() => act('tour', undefined, true)}>
+            <span aria-hidden="true" style={glyphCell}><PlayIcon /></span>
+            <span style={labelCell}>Replay cinematic tour</span>
+          </button>
+        </div>
 
-        <h3 style={heading}>Sky</h3>
-        <button type="button" style={row(!!layerState.sky)} onClick={() => act('toggleSky')} aria-pressed={!!layerState.sky}>
-          <span aria-hidden="true" style={glyphCell}><StarIcon size={15} /></span>
-          <span style={labelCell}>Sky / constellations</span>
-          <span aria-hidden="true" style={markCell}>{layerState.sky ? '●' : '○'}</span>
-        </button>
-
-        <h3 style={heading}>Layers</h3>
-        <div>
-          {LAYERS.map(l => (
-            <button key={l.arg} type="button" style={row(!!layerState[l.arg])} onClick={() => act('layer', l.arg)} aria-pressed={!!layerState[l.arg]}>
-              <span aria-hidden="true" style={glyphCell} />
-              <span style={labelCell}>{l.label}</span>
-              <span aria-hidden="true" style={markCell}>{layerState[l.arg] ? '●' : '○'}</span>
+        <h3 style={heading}>Show</h3>
+        <div style={wrapRow}>
+          {toggles.map(t => (
+            <button key={t.label} type="button" style={button(t.on, half)} onClick={t.run} aria-pressed={t.on}>
+              <span style={labelCell}>{t.label}</span>
+              <span aria-hidden="true" style={mark(t.on)} />
             </button>
           ))}
         </div>
 
         <h3 style={heading}>About</h3>
-        <div>
-          <button type="button" style={row(false)} onClick={() => act('info', undefined, true)}>
-            <span aria-hidden="true" style={glyphCell}>{'ⓘ'}</span>
-            <span style={labelCell}>About &amp; data sources</span>
-            <span style={markCell} />
+        <div style={wrapRow}>
+          <button type="button" style={button(false, half)} onClick={() => act('info', undefined, true)}>
+            <span style={labelCell}>About and data sources</span>
           </button>
           {/* Not offered where the main pointer is a finger: no keyboard. */}
           {!isTouchPrimary() && (
-            <button type="button" style={row(false)} onClick={() => act('shortcuts', undefined, true)}>
-              <span aria-hidden="true" style={glyphCell}>{'⌘'}</span>
+            <button type="button" style={button(false, half)} onClick={() => act('shortcuts', undefined, true)}>
               <span style={labelCell}>Keyboard shortcuts</span>
-              <span style={markCell} />
             </button>
           )}
         </div>

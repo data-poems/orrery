@@ -80,6 +80,13 @@ describe('julianDate', () => {
   });
 });
 
+describe('jdToDate in early years', () => {
+  it.each(['0001-01-01T00:00:00.000Z', '0050-06-01T00:00:00.000Z', '1500-03-01T00:00:00.000Z', '1582-10-10T00:00:00.000Z'])(
+    '%s survives the trip to a Julian date and back', (iso) => {
+      expect(jdToDate(julianDate(new Date(iso))).toISOString()).toBe(iso);
+    });
+});
+
 describe('orbit line geometry stays stable while time runs', () => {
   const DAY = 1 / 36525;
 

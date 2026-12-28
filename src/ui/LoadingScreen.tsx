@@ -11,7 +11,7 @@ import { OBSERVATORY_MODE } from '../lib/mode';
 const OBSERVATORY_STATS = [
   '41,487 stars',
   '88 constellations',
-  '19 asterisms',
+  '18 asterisms',
 ];
 
 const ORRERY_STATS = [

@@ -17,15 +17,15 @@ const REPLACEMENTS = [
   // <meta name="description"> + og:description / twitter:description
   [
     /<meta name="description" content="[^"]*" \/>/,
-    '<meta name="description" content="41,000 stars and 88 constellations (and 19 asterisms)" />',
+    '<meta name="description" content="41,000 stars and 88 constellations (and 18 asterisms)" />',
   ],
   [
     /<meta property="og:description" content="[^"]*" \/>/,
-    '<meta property="og:description" content="41,000 stars and 88 constellations (and 19 asterisms)" />',
+    '<meta property="og:description" content="41,000 stars and 88 constellations (and 18 asterisms)" />',
   ],
   [
     /<meta name="twitter:description" content="[^"]*" \/>/,
-    '<meta name="twitter:description" content="41,000 stars and 88 constellations (and 19 asterisms)" />',
+    '<meta name="twitter:description" content="41,000 stars and 88 constellations (and 18 asterisms)" />',
   ],
 
   // og:title / twitter:title

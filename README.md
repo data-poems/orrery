@@ -16,7 +16,8 @@ live data with scaled distances and sizes.
 
 - **41,487 stars** from the HYG Database down to magnitude 8, plotted by magnitude and B-V color index; screens 768 px wide or narrower load a 5,019-star naked-eye set instead
 - **88 constellations** with IAU stick figures (d3-celestial)
-- **8 planets + 3 dwarf planets + 30 moons** from JPL Horizons (J2000 Keplerian elements with secular rates)
+- **8 planets + 3 dwarf planets** from JPL Keplerian elements (J2000, with secular rates for the planets)
+- **30 moons** with real periods and directions on enlarged circular orbits; only Earth's Moon starts from its real place in its orbit
 - **5,000 main-belt asteroids** from a synthetic model with Kirkwood gaps
 - **95 comets** from the Minor Planet Center
 - **113 meteor shower radiants** from the IAU Meteor Data Center

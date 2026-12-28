@@ -153,7 +153,7 @@ export function moonOrbitPath(a: number, incDeg = 0, n = 64): THREE.Vector3[] {
     pts.push(new THREE.Vector3(
       a * Math.cos(theta),
       a * Math.sin(inc) * Math.sin(theta),
-      a * Math.sin(theta) * Math.cos(inc),
+      -a * Math.sin(theta) * Math.cos(inc),
     ));
   }
   return pts;

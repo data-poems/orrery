@@ -100,7 +100,7 @@ describe('orbit line geometry stays stable while time runs', () => {
     expect(worst).toBeLessThan(1e-6);
   });
 
-  it('matches the former world-space moon orbit once translated to the parent', () => {
+  it('matches the world-space moon orbit once translated to the parent', () => {
     const parent: [number, number, number] = [-4.81, 0.11, 1.37];
     const a = 0.09, incDeg = 1.8;
     const inc = incDeg * (Math.PI / 180);
@@ -110,7 +110,7 @@ describe('orbit line geometry stays stable while time runs', () => {
       const theta = (i / 64) * Math.PI * 2;
       expect(p.x + parent[0]).toBeCloseTo(parent[0] + a * Math.cos(theta), 12);
       expect(p.y + parent[1]).toBeCloseTo(parent[1] + a * Math.sin(inc) * Math.sin(theta), 12);
-      expect(p.z + parent[2]).toBeCloseTo(parent[2] + a * Math.sin(theta) * Math.cos(inc), 12);
+      expect(p.z + parent[2]).toBeCloseTo(parent[2] - a * Math.sin(theta) * Math.cos(inc), 12);
     });
   });
 });

@@ -975,7 +975,7 @@ export default function Panels(props: PanelProps) {
           style={{
             position: 'fixed',
             left: '50%',
-            // Clear of the control bar (20 from the edge, 62 tall), whose
+            // Clear of the control bar (20 from the edge, 58 tall), whose
             // top the attribution line used to run into on a phone.
             bottom: 'calc(env(safe-area-inset-bottom, 0px) + 100px)',
             transform: 'translateX(-50%)',

@@ -36,9 +36,10 @@ All notable changes to Orrery are documented here.
   December 2026:
   - Comets on hyperbolic orbits were placed with an angle in degrees where
     radians were needed, which put six of them in the wrong part of the sky.
-  - Moons orbit in their real direction: the five large moons of Uranus,
-    Triton and Pluto's five go backwards, the rest forwards. All but Triton
-    used to run the wrong way. Earth's Moon starts from its real longitude.
+  - Moons orbit in their real direction. All 30 used to run clockwise seen
+    from the north; nineteen now run the other way, and the five large moons
+    of Uranus, Triton and Pluto's five stay clockwise. Earth's Moon starts
+    from its real longitude.
   - Ceres and Eris use their J2000 orbital elements.
   - Every asterism corner sits on the star it names, and the count is 18.
   - Saturn's rings tilt toward Saturn's real pole. They had the right amount

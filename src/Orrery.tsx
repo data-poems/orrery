@@ -45,7 +45,7 @@ import { createReviewPromptCoordinator } from './lib/reviewPrompt';
 import { useImmersiveVrSupported } from './lib/xr';
 import { tourRandom, recordTourTarget } from './lib/tourRandom';
 import { useAmbientTourClock } from './lib/useAmbientTourClock';
-import { simClockTickMs } from './lib/simClock';
+import { createElapsedTimer, simClockTickMs } from './lib/simClock';
 import type { XRStore } from './scene/XRProvider';
 // @react-three/xr lives only in this lazily-loaded module, mounted only when a
 // headset is detected — so non-XR users never download the XR runtime.
@@ -665,13 +665,16 @@ function OrreryInner() {
   // Sim clock tick, skipped while the tab is hidden. A 16 ms tick at real-time
   // speed re-rendered the whole app, including every label's own React root,
   // about 60 times a second without changing anything on screen; see
-  // simClockTickMs for the cadence.
+  // simClockTickMs for the cadence. Each tick adds the time that really
+  // passed, so the first tick after the tab returns catches the clock up.
   useEffect(() => {
     if (!playing) return;
     const tickMs = simClockTickMs(speed);
+    const elapsed = createElapsedTimer();
     const id = setInterval(() => {
       if (tabHiddenRef.current) return;
-      setSimTime(p => new Date(p.getTime() + speed * tickMs));
+      const ms = elapsed();
+      setSimTime(p => new Date(p.getTime() + speed * ms));
     }, tickMs);
     return () => clearInterval(id);
   }, [playing, speed]);

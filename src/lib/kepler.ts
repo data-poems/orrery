@@ -265,7 +265,7 @@ export function cometXYZ(
     // Hyperbolic
     const a = q / (e - 1); // a is negative for hyperbolic, but q/(e-1) is positive
     const n_hyp = 0.9856076686 / Math.sqrt(a * a * a); // mean motion
-    const M = n_hyp * dt;
+    const M = n_hyp * DEG * dt; // radians, as the hyperbolic equation needs
     // Solve hyperbolic Kepler: M = e*sinh(H) - H
     let H = M;
     for (let i = 0; i < 30; i++) {

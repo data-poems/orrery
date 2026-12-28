@@ -1,5 +1,7 @@
+/// <reference types="node" />
 import { describe, it, expect } from 'vitest';
-import { jdToDate, julianDate, planetXYZ, raDecTo3D, orbitPath, orbitPathEpoch, moonOrbitPath } from './kepler';
+import { readFileSync } from 'node:fs';
+import { cometXYZ, jdToDate, julianDate, planetXYZ, raDecTo3D, orbitPath, orbitPathEpoch, moonOrbitPath } from './kepler';
 import { heliocentricXYZ, NEARBY_STARS, raDecToSphere } from '../data/deepspace';
 import type { PlanetDef } from './kepler';
 
@@ -110,5 +112,23 @@ describe('orbit line geometry stays stable while time runs', () => {
       expect(p.y + parent[1]).toBeCloseTo(parent[1] + a * Math.sin(inc) * Math.sin(theta), 12);
       expect(p.z + parent[2]).toBeCloseTo(parent[2] + a * Math.sin(theta) * Math.cos(inc), 12);
     });
+  });
+});
+
+describe('comets on hyperbolic orbits', () => {
+  const comets = JSON.parse(readFileSync('public/data/comets.json', 'utf8')) as {
+    name: string; q: number; e: number; i: number; om: number; w: number; tp_jd: number;
+  }[];
+  // Distance from the Sun on 2026-12-27 00:00 UT, JPL Horizons (centre 500@10), in AU.
+  const HORIZONS_AU: [string, number][] = [
+    ['C/2019 L3', 13.70], ['C/2022 N2', 5.78], ['C/2025 M3', 6.56],
+    ['C/2020 V2', 11.49], ['C/2014 UN271', 13.32], ['C/2022 R6', 7.32],
+  ];
+
+  it.each(HORIZONS_AU)('%s is at its Horizons distance', (name, au) => {
+    const c = comets.find(x => x.name.startsWith(name))!;
+    expect(c.e).toBeGreaterThan(1.001);
+    const r = Math.hypot(...cometXYZ(c.q, c.e, c.i, c.om, c.w, c.tp_jd, 2461401.5));
+    expect(Math.abs(r - au)).toBeLessThan(0.1);
   });
 });

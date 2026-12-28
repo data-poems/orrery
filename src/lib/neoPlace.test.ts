@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { ALL_BODIES } from '../data/planets';
 import { planetXYZ } from './kepler';
-import { NEO_MIN_DRAWN_AU, neoFallbackPosition } from './neoPlace';
+import { NEO_MAX_SCREEN_PX, NEO_MIN_DRAWN_AU, neoDotScale, neoFallbackPosition } from './neoPlace';
 
 const jd = 2461401.5;
 const earth = planetXYZ(ALL_BODIES[2], (jd - 2451545) / 36525);
@@ -23,4 +23,13 @@ it('follows Earth round the Sun', () => {
   const earthLater = planetXYZ(ALL_BODIES[2], (later - 2451545) / 36525);
   const p = neoFallbackPosition({ id: '3486476', missAU: 0.387 }, later);
   expect(Math.hypot(p[0] - earthLater[0], p[2] - earthLater[2])).toBeCloseTo(0.387, 9);
+});
+
+it('caps a dot near the camera and leaves a far one alone', () => {
+  const pxRadius = (r: number, d: number) =>
+    (r * neoDotScale(r, d, 55, 720) * 720) / (2 * d * Math.tan((55 / 2) * Math.PI / 180));
+  expect(pxRadius(0.022, 0.3)).toBeCloseTo(NEO_MAX_SCREEN_PX, 6);
+  expect(pxRadius(0.006, 0.1)).toBeCloseTo(NEO_MAX_SCREEN_PX, 6);
+  expect(neoDotScale(0.022, 40, 55, 720)).toBe(1);
+  expect(neoDotScale(0.022, 0, 55, 720)).toBe(1);
 });

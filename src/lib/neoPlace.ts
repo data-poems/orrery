@@ -23,3 +23,17 @@ export function neoFallbackPosition(neo: Pick<NEO, 'id' | 'missAU'>, jd: number)
   const dist = Math.max(neo.missAU, NEO_MIN_DRAWN_AU);
   return [earth[0] + dist * Math.cos(angle), earth[1], earth[2] + dist * Math.sin(angle)];
 }
+
+/** Largest radius, in CSS pixels, a near-Earth dot may have on screen. */
+export const NEO_MAX_SCREEN_PX = 4;
+
+/**
+ * Scale for a dot of world radius `r` so that it never looks like a body.
+ * The dots mark places and have no true size; seen from beside Earth, an
+ * unscaled one would cover a third of the globe.
+ */
+export function neoDotScale(r: number, distance: number, fovDeg: number, viewportPx: number): number {
+  if (!(r > 0 && distance > 0 && fovDeg > 0 && viewportPx > 0)) return 1;
+  const unitsPerPx = (2 * distance * Math.tan((fovDeg / 2) * DEG)) / viewportPx;
+  return Math.min(1, (NEO_MAX_SCREEN_PX * unitsPerPx) / r);
+}

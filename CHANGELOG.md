@@ -45,7 +45,8 @@ All notable changes to Orrery are documented here.
   - Saturn's rings tilt toward Saturn's real pole. They had the right amount
     of tilt in the wrong direction.
   - Near-Earth objects are drawn near Earth, and one whose orbit cannot be
-    fetched no longer gets an invented orbit line.
+    fetched no longer gets an invented orbit line. The dots stay small on
+    screen, so none looks like a moon beside Earth.
   - The Moon's phase name is centred on its phase.
   - The five spacecraft are at their mid-2026 distances and directions.
   - Moon counts: Jupiter 115, Saturn 293, Uranus 29.

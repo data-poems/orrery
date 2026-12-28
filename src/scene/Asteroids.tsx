@@ -3,11 +3,12 @@
  */
 
 import { useRef, useEffect, useMemo, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
 import * as THREE from 'three';
 import type { NEO } from '../lib/kepler';
 import { asteroidOrbitPath, neoXYZ } from '../lib/kepler';
-import { neoFallbackPosition } from '../lib/neoPlace';
+import { neoDotScale, neoFallbackPosition } from '../lib/neoPlace';
 
 // ─── Real Asteroid Belt (from prebaked data) ────────────────────────────────────
 
@@ -96,8 +97,16 @@ export function NeoDot({ neo, selected, onSelect, jd }: {
   const col = neo.hazardous ? '#ff4444' : '#44ff88';
   const r = Math.max(0.006, Math.min(0.022, neo.dMax / 500));
 
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ camera, size }) => {
+    const dot = ref.current;
+    if (!dot) return;
+    const distance = camera.position.distanceTo(dot.position);
+    dot.scale.setScalar(neoDotScale(r, distance, (camera as THREE.PerspectiveCamera).fov, size.height));
+  });
+
   return (
-    <group position={pos}>
+    <group ref={ref} position={pos}>
       <mesh onClick={e => { e.stopPropagation(); onSelect(); }}>
         <sphereGeometry args={[r, 24, 24]} />
         <meshBasicMaterial color={col} toneMapped={false} />

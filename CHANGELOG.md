@@ -6,6 +6,8 @@ All notable changes to Orrery are documented here.
 
 ### Fixed
 
+- The Pale Blue Dot line sits clear of the control bar. On a phone its
+  attribution ran into the top of the bar.
 - The six controls at the bottom are one set: each a glyph over a caption, 48
   pixels square, outlined only while it is on. Zoom out and in had no
   captions, Hide was a text button in another style, and every tile carried

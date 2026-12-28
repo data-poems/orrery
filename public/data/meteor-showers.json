@@ -18,8 +18,8 @@
     "ra": 195.65,
     "dec": -5.13,
     "solarLonPeak": 28.9,
-    "solarLonStart": 23.9,
-    "solarLonEnd": 33.9,
+    "solarLonStart": 25,
+    "solarLonEnd": 37,
     "vg": 20,
     "parent": ""
   },
@@ -30,8 +30,8 @@
     "ra": 7.64,
     "dec": 3.14,
     "solarLonPeak": 30.7,
-    "solarLonStart": 25.7,
-    "solarLonEnd": 35.7,
+    "solarLonStart": 16,
+    "solarLonEnd": 33,
     "vg": 28.91,
     "parent": ""
   },
@@ -42,10 +42,10 @@
     "ra": 272.36,
     "dec": 33.31,
     "solarLonPeak": 32.2,
-    "solarLonStart": 27.200000000000003,
-    "solarLonEnd": 37.2,
+    "solarLonStart": 31.4,
+    "solarLonEnd": 33.4,
     "vg": 47.07,
-    "parent": ""
+    "parent": "C/1861 G1 (Thatcher)"
   },
   {
     "iauNo": 137,
@@ -54,8 +54,8 @@
     "ra": 110.38,
     "dec": -45.05,
     "solarLonPeak": 33.7,
-    "solarLonStart": 28.700000000000003,
-    "solarLonEnd": 38.7,
+    "solarLonStart": 27,
+    "solarLonEnd": 39,
     "vg": 15.36,
     "parent": "26P/Grigg-Skjellerup"
   },
@@ -66,8 +66,8 @@
     "ra": 324.5,
     "dec": 45.9,
     "solarLonPeak": 37,
-    "solarLonStart": 32,
-    "solarLonEnd": 42,
+    "solarLonStart": 36,
+    "solarLonEnd": 44,
     "vg": 41.8,
     "parent": ""
   },
@@ -114,8 +114,8 @@
     "ra": 336.9,
     "dec": -1.5,
     "solarLonPeak": 46.9,
-    "solarLonStart": 41.9,
-    "solarLonEnd": 51.9,
+    "solarLonStart": 35,
+    "solarLonEnd": 59,
     "vg": 65.9,
     "parent": "1P/Halley"
   },
@@ -126,8 +126,8 @@
     "ra": 2.24,
     "dec": 17.84,
     "solarLonPeak": 47.8,
-    "solarLonStart": 42.8,
-    "solarLonEnd": 52.8,
+    "solarLonStart": 16,
+    "solarLonEnd": 58,
     "vg": 33,
     "parent": ""
   },
@@ -138,8 +138,8 @@
     "ra": 22.13,
     "dec": -3.87,
     "solarLonPeak": 48.6,
-    "solarLonStart": 43.6,
-    "solarLonEnd": 53.6,
+    "solarLonStart": 18,
+    "solarLonEnd": 62,
     "vg": 36.6,
     "parent": ""
   },
@@ -153,7 +153,7 @@
     "solarLonStart": 42.5,
     "solarLonEnd": 54.2,
     "vg": 44.3,
-    "parent": ""
+    "parent": "C/1983 H1 (IRAS-Araki-Alcock)"
   },
   {
     "iauNo": 156,
@@ -162,8 +162,8 @@
     "ra": 33.67,
     "dec": 9.12,
     "solarLonPeak": 52.7,
-    "solarLonStart": 47.7,
-    "solarLonEnd": 57.7,
+    "solarLonStart": 23,
+    "solarLonEnd": 63,
     "vg": 28.91,
     "parent": ""
   },
@@ -174,8 +174,8 @@
     "ra": 228.47,
     "dec": 39.91,
     "solarLonPeak": 72.6,
-    "solarLonStart": 67.6,
-    "solarLonEnd": 77.6,
+    "solarLonStart": 72,
+    "solarLonEnd": 80,
     "vg": 18,
     "parent": "73P/Schwassmann-Wachmann 3"
   },
@@ -198,10 +198,10 @@
     "ra": 39.82,
     "dec": 23.91,
     "solarLonPeak": 77.6,
-    "solarLonStart": 72.6,
-    "solarLonEnd": 82.6,
+    "solarLonStart": 64,
+    "solarLonEnd": 88,
     "vg": 35.7,
-    "parent": ""
+    "parent": "P/1999 J6"
   },
   {
     "iauNo": 165,
@@ -210,8 +210,8 @@
     "ra": 304.8,
     "dec": -33.92,
     "solarLonPeak": 79.7,
-    "solarLonStart": 74.7,
-    "solarLonEnd": 84.7,
+    "solarLonStart": 78,
+    "solarLonEnd": 82,
     "vg": 33.17,
     "parent": ""
   },
@@ -222,10 +222,10 @@
     "ra": 64.07,
     "dec": 27.16,
     "solarLonPeak": 81.5,
-    "solarLonStart": 76.5,
-    "solarLonEnd": 86.5,
+    "solarLonStart": 58,
+    "solarLonEnd": 88,
     "vg": 25.1,
-    "parent": ""
+    "parent": "2P/Encke"
   },
   {
     "iauNo": 510,
@@ -258,10 +258,10 @@
     "ra": 297.77,
     "dec": -7.04,
     "solarLonPeak": 86.5,
-    "solarLonStart": 81.5,
-    "solarLonEnd": 91.5,
+    "solarLonStart": 77,
+    "solarLonEnd": 117,
     "vg": 36.3,
-    "parent": ""
+    "parent": "2009 U10, 1997 H2"
   },
   {
     "iauNo": 170,
@@ -273,7 +273,7 @@
     "solarLonStart": 85.129,
     "solarLonEnd": 92.893,
     "vg": 14.2,
-    "parent": ""
+    "parent": "7P/Pons-Winnecke"
   },
   {
     "iauNo": 372,
@@ -282,10 +282,10 @@
     "ra": 12.9,
     "dec": 22,
     "solarLonPeak": 94,
-    "solarLonStart": 89,
-    "solarLonEnd": 99,
+    "solarLonStart": 78,
+    "solarLonEnd": 130,
     "vg": 67.1,
-    "parent": ""
+    "parent": "1P/Halley"
   },
   {
     "iauNo": 431,
@@ -306,8 +306,8 @@
     "ra": 192.6,
     "dec": -19.4,
     "solarLonPeak": 94.9,
-    "solarLonStart": 89.9,
-    "solarLonEnd": 99.9,
+    "solarLonStart": 79,
+    "solarLonEnd": 95,
     "vg": 9.1,
     "parent": ""
   },
@@ -318,8 +318,8 @@
     "ra": 277.18,
     "dec": -27.48,
     "solarLonPeak": 100.1,
-    "solarLonStart": 95.1,
-    "solarLonEnd": 105.1,
+    "solarLonStart": 77,
+    "solarLonEnd": 104,
     "vg": 19.6,
     "parent": ""
   },
@@ -330,10 +330,10 @@
     "ra": 84.66,
     "dec": 23.61,
     "solarLonPeak": 102.7,
-    "solarLonStart": 97.7,
-    "solarLonEnd": 107.7,
+    "solarLonStart": 91.7,
+    "solarLonEnd": 103.7,
     "vg": 29,
-    "parent": ""
+    "parent": "2P/Encke"
   },
   {
     "iauNo": 328,
@@ -357,7 +357,7 @@
     "solarLonStart": 105,
     "solarLonEnd": 126,
     "vg": 67.18,
-    "parent": ""
+    "parent": "C/1979 Y1 (Bradfield, =1979X)"
   },
   {
     "iauNo": 411,
@@ -378,10 +378,10 @@
     "ra": 6.9,
     "dec": 50.7,
     "solarLonPeak": 113.2,
-    "solarLonStart": 108.2,
-    "solarLonEnd": 118.2,
+    "solarLonStart": 102,
+    "solarLonEnd": 118,
     "vg": 57.3,
-    "parent": ""
+    "parent": "109P/Swift-Tuttle"
   },
   {
     "iauNo": 549,
@@ -402,8 +402,8 @@
     "ra": 29.33,
     "dec": 71.12,
     "solarLonPeak": 114.4,
-    "solarLonStart": 109.4,
-    "solarLonEnd": 119.4,
+    "solarLonStart": 110,
+    "solarLonEnd": 124,
     "vg": 40.3,
     "parent": ""
   },
@@ -429,7 +429,7 @@
     "solarLonStart": 121.8,
     "solarLonEnd": 128.8,
     "vg": 27.4,
-    "parent": ""
+    "parent": "C/1919 q2 (Metcalf)"
   },
   {
     "iauNo": 183,
@@ -450,10 +450,10 @@
     "ra": 340.4,
     "dec": -16.3,
     "solarLonPeak": 127.2,
-    "solarLonStart": 122.2,
-    "solarLonEnd": 132.2,
+    "solarLonStart": 118.7,
+    "solarLonEnd": 155.7,
     "vg": 40.2,
-    "parent": ""
+    "parent": "2008 Y12, Marsden group"
   },
   {
     "iauNo": 1,
@@ -462,8 +462,8 @@
     "ra": 306.6,
     "dec": -8.2,
     "solarLonPeak": 128.9,
-    "solarLonStart": 123.9,
-    "solarLonEnd": 133.9,
+    "solarLonStart": 123.7,
+    "solarLonEnd": 138.7,
     "vg": 22.2,
     "parent": "169P/NEAT (= 2002 EX12)"
   },
@@ -474,8 +474,8 @@
     "ra": 45,
     "dec": -12.9,
     "solarLonPeak": 137.5,
-    "solarLonStart": 132.5,
-    "solarLonEnd": 142.5,
+    "solarLonStart": 124.1,
+    "solarLonEnd": 147.4,
     "vg": 64,
     "parent": "C/1852 K1, D/1827 M1"
   },
@@ -486,8 +486,8 @@
     "ra": 47.77,
     "dec": 57.79,
     "solarLonPeak": 139.7,
-    "solarLonStart": 134.7,
-    "solarLonEnd": 144.7,
+    "solarLonStart": 134,
+    "solarLonEnd": 142,
     "vg": 59.49,
     "parent": "109P/Swift-Tuttle"
   },
@@ -498,10 +498,10 @@
     "ra": 335.45,
     "dec": -2.27,
     "solarLonPeak": 140.7,
-    "solarLonStart": 135.7,
-    "solarLonEnd": 145.7,
+    "solarLonStart": 128,
+    "solarLonEnd": 155,
     "vg": 39.78,
-    "parent": ""
+    "parent": "96P/Machholz"
   },
   {
     "iauNo": 197,
@@ -522,8 +522,8 @@
     "ra": 23,
     "dec": -76,
     "solarLonPeak": 143.13,
-    "solarLonStart": 138.13,
-    "solarLonEnd": 148.13,
+    "solarLonStart": 138,
+    "solarLonEnd": 144,
     "vg": 24,
     "parent": ""
   },
@@ -537,7 +537,7 @@
     "solarLonStart": 136.7,
     "solarLonEnd": 193.7,
     "vg": 24.8,
-    "parent": ""
+    "parent": "2021 HK12"
   },
   {
     "iauNo": 33,
@@ -570,10 +570,10 @@
     "ra": 85.49,
     "dec": 42.01,
     "solarLonPeak": 158.6,
-    "solarLonStart": 153.6,
-    "solarLonEnd": 163.6,
+    "solarLonStart": 156,
+    "solarLonEnd": 162,
     "vg": 66.3,
-    "parent": ""
+    "parent": "C/1911 N1 (Kiess)"
   },
   {
     "iauNo": 694,
@@ -597,7 +597,7 @@
     "solarLonStart": 156.3,
     "solarLonEnd": 175.5,
     "vg": 66.5,
-    "parent": ""
+    "parent": "1P/Halley"
   },
   {
     "iauNo": 208,
@@ -621,7 +621,7 @@
     "solarLonStart": 156.8,
     "solarLonEnd": 174.5,
     "vg": 65.9,
-    "parent": ""
+    "parent": "The Halley Complex"
   },
   {
     "iauNo": 215,
@@ -630,8 +630,8 @@
     "ra": 0.84,
     "dec": 3.74,
     "solarLonPeak": 168.3,
-    "solarLonStart": 163.3,
-    "solarLonEnd": 173.3,
+    "solarLonStart": 155,
+    "solarLonEnd": 190,
     "vg": 27.4,
     "parent": ""
   },
@@ -654,8 +654,8 @@
     "ra": 162.66,
     "dec": 15.87,
     "solarLonPeak": 181.1,
-    "solarLonStart": 176.1,
-    "solarLonEnd": 186.1,
+    "solarLonStart": 171,
+    "solarLonEnd": 193,
     "vg": 43.59,
     "parent": "C/1917 F1 (Mellish)"
   },
@@ -666,10 +666,10 @@
     "ra": 154.5,
     "dec": -1.5,
     "solarLonPeak": 186.1,
-    "solarLonStart": 181.1,
-    "solarLonEnd": 191.1,
+    "solarLonStart": 174,
+    "solarLonEnd": 194,
     "vg": 31.2,
-    "parent": ""
+    "parent": "2005 UD"
   },
   {
     "iauNo": 281,
@@ -678,8 +678,8 @@
     "ra": 166,
     "dec": 79.1,
     "solarLonPeak": 193,
-    "solarLonStart": 188,
-    "solarLonEnd": 198,
+    "solarLonStart": 188.8,
+    "solarLonEnd": 199.9,
     "vg": 46.6,
     "parent": ""
   },
@@ -690,8 +690,8 @@
     "ra": 144.8,
     "dec": 64.48,
     "solarLonPeak": 202.1,
-    "solarLonStart": 197.1,
-    "solarLonEnd": 207.1,
+    "solarLonStart": 194.6,
+    "solarLonEnd": 214.6,
     "vg": 54.1,
     "parent": ""
   },
@@ -705,7 +705,8 @@
     "solarLonStart": 198.9,
     "solarLonEnd": 208.9,
     "vg": 16.7,
-    "parent": ""
+    "parent": "21P/Giacobini-Zinner",
+    "windowEstimated": true
   },
   {
     "iauNo": 480,
@@ -714,8 +715,8 @@
     "ra": 137.5,
     "dec": 30.5,
     "solarLonPeak": 207.3,
-    "solarLonStart": 202.3,
-    "solarLonEnd": 212.3,
+    "solarLonStart": 203,
+    "solarLonEnd": 208,
     "vg": 67.2,
     "parent": ""
   },
@@ -726,8 +727,8 @@
     "ra": 95.42,
     "dec": 15.89,
     "solarLonPeak": 208.7,
-    "solarLonStart": 203.7,
-    "solarLonEnd": 213.7,
+    "solarLonStart": 198,
+    "solarLonEnd": 221,
     "vg": 66.53,
     "parent": "1P/Halley"
   },
@@ -738,10 +739,10 @@
     "ra": 160.7,
     "dec": 37.2,
     "solarLonPeak": 209,
-    "solarLonStart": 204,
-    "solarLonEnd": 214,
+    "solarLonStart": 203.7,
+    "solarLonEnd": 220.9,
     "vg": 61.8,
-    "parent": ""
+    "parent": "C/1739 K1 (Zanotti)"
   },
   {
     "iauNo": 23,
@@ -762,8 +763,8 @@
     "ra": 170.3,
     "dec": 73.16,
     "solarLonPeak": 210.8,
-    "solarLonStart": 205.8,
-    "solarLonEnd": 215.8,
+    "solarLonStart": 181,
+    "solarLonEnd": 230,
     "vg": 35.8,
     "parent": ""
   },
@@ -777,7 +778,7 @@
     "solarLonStart": 211,
     "solarLonEnd": 219,
     "vg": 60.3,
-    "parent": ""
+    "parent": "C/1975 T2 (Suzuki-Saigusa-Mori)"
   },
   {
     "iauNo": 2,
@@ -786,8 +787,8 @@
     "ra": 48.7,
     "dec": 13,
     "solarLonPeak": 217.3,
-    "solarLonStart": 212.3,
-    "solarLonEnd": 222.3,
+    "solarLonStart": 172,
+    "solarLonEnd": 218,
     "vg": 28,
     "parent": "2P/Encke"
   },
@@ -846,8 +847,8 @@
     "ra": 58.6,
     "dec": 21.6,
     "solarLonPeak": 226.2,
-    "solarLonStart": 221.2,
-    "solarLonEnd": 231.2,
+    "solarLonStart": 207,
+    "solarLonEnd": 235,
     "vg": 28.3,
     "parent": "2P/Encke"
   },
@@ -858,8 +859,8 @@
     "ra": 24.2,
     "dec": 32.5,
     "solarLonPeak": 232,
-    "solarLonStart": 227,
-    "solarLonEnd": 237,
+    "solarLonStart": 212.6,
+    "solarLonEnd": 241.9,
     "vg": 17.2,
     "parent": "3D/Biela"
   },
@@ -873,7 +874,7 @@
     "solarLonStart": 227.9,
     "solarLonEnd": 245,
     "vg": 26.9,
-    "parent": ""
+    "parent": "2015 KK"
   },
   {
     "iauNo": 13,
@@ -966,10 +967,10 @@
     "ra": 185.1,
     "dec": 12.9,
     "solarLonPeak": 252.5,
-    "solarLonStart": 247.5,
-    "solarLonEnd": 257.5,
+    "solarLonStart": 250,
+    "solarLonEnd": 264,
     "vg": 68.1,
-    "parent": ""
+    "parent": "C/1961 T1 (Seki)"
   },
   {
     "iauNo": 339,
@@ -1005,7 +1006,7 @@
     "solarLonStart": 236.4,
     "solarLonEnd": 278.3,
     "vg": 41.6,
-    "parent": ""
+    "parent": "2009 WN25"
   },
   {
     "iauNo": 335,
@@ -1038,10 +1039,10 @@
     "ra": 78.7,
     "dec": 15.7,
     "solarLonPeak": 260,
-    "solarLonStart": 255,
-    "solarLonEnd": 265,
+    "solarLonStart": 238,
+    "solarLonEnd": 268,
     "vg": 21.5,
-    "parent": ""
+    "parent": "2010 LU108"
   },
   {
     "iauNo": 19,
@@ -1050,8 +1051,8 @@
     "ra": 101.8,
     "dec": 8.1,
     "solarLonPeak": 260.9,
-    "solarLonStart": 255.89999999999998,
-    "solarLonEnd": 265.9,
+    "solarLonStart": 252,
+    "solarLonEnd": 264,
     "vg": 42,
     "parent": "C/1917 F1 (Mellish)"
   },
@@ -1062,10 +1063,10 @@
     "ra": 112.9,
     "dec": 32.3,
     "solarLonPeak": 261.6,
-    "solarLonStart": 256.6,
-    "solarLonEnd": 266.6,
+    "solarLonStart": 244,
+    "solarLonEnd": 267,
     "vg": 34.6,
-    "parent": ""
+    "parent": "(3200) Phaethon"
   },
   {
     "iauNo": 16,
@@ -1074,10 +1075,10 @@
     "ra": 131.9,
     "dec": 0.2,
     "solarLonPeak": 264.8,
-    "solarLonStart": 259.8,
-    "solarLonEnd": 269.8,
+    "solarLonStart": 227.9,
+    "solarLonEnd": 280.6,
     "vg": 58,
-    "parent": ""
+    "parent": "C/2023 P1 (Nishimura)"
   },
   {
     "iauNo": 20,
@@ -1110,10 +1111,10 @@
     "ra": 222,
     "dec": 74.6,
     "solarLonPeak": 270.5,
-    "solarLonStart": 270,
-    "solarLonEnd": 270,
+    "solarLonStart": 257,
+    "solarLonEnd": 282.7,
     "vg": 37.6,
-    "parent": ""
+    "parent": "8P/Tuttle"
   },
   {
     "iauNo": 320,
@@ -1158,8 +1159,8 @@
     "ra": 230,
     "dec": 49.5,
     "solarLonPeak": 283.28,
-    "solarLonStart": 278.28,
-    "solarLonEnd": 288.28,
+    "solarLonStart": 279,
+    "solarLonEnd": 285,
     "vg": 41.36,
     "parent": "2003 EH1"
   },
@@ -1218,10 +1219,10 @@
     "ra": 130,
     "dec": 20,
     "solarLonPeak": 297,
-    "solarLonStart": 292,
-    "solarLonEnd": 302,
+    "solarLonStart": 290,
+    "solarLonEnd": 308,
     "vg": 25.67,
-    "parent": ""
+    "parent": "2P/Encke"
   },
   {
     "iauNo": 404,
@@ -1266,10 +1267,10 @@
     "ra": 131.68,
     "dec": 11.91,
     "solarLonPeak": 305.7,
-    "solarLonStart": 300.7,
-    "solarLonEnd": 310.7,
+    "solarLonStart": 270.254,
+    "solarLonEnd": 309.701,
     "vg": 24.36,
-    "parent": ""
+    "parent": "2P/Encke"
   },
   {
     "iauNo": 569,
@@ -1302,8 +1303,8 @@
     "ra": 162.1,
     "dec": -13.3,
     "solarLonPeak": 313.1,
-    "solarLonStart": 308.1,
-    "solarLonEnd": 318.1,
+    "solarLonStart": 299,
+    "solarLonEnd": 320,
     "vg": 42.7,
     "parent": ""
   },
@@ -1338,8 +1339,8 @@
     "ra": 254,
     "dec": 48,
     "solarLonPeak": 352,
-    "solarLonStart": 347,
-    "solarLonEnd": 357,
+    "solarLonStart": 348,
+    "solarLonEnd": 352,
     "vg": 36,
     "parent": ""
   },
@@ -1353,6 +1354,6 @@
     "solarLonStart": 359.989,
     "solarLonEnd": 0.004,
     "vg": 27.3,
-    "parent": ""
+    "parent": "D/1766 G1 (Helfnzrieder)"
   }
 ]

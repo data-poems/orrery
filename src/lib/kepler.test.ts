@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { cometXYZ, moonPhase, ringQuaternion, jdToDate, julianDate, planetXYZ, raDecTo3D, orbitPath, orbitPathEpoch, moonOrbitPath } from './kepler';
+import { cometXYZ, moonPhase, solarLongitude, ringQuaternion, jdToDate, julianDate, planetXYZ, raDecTo3D, orbitPath, orbitPathEpoch, moonOrbitPath } from './kepler';
 import { heliocentricXYZ, NEARBY_STARS, raDecToSphere } from '../data/deepspace';
 import type { PlanetDef } from './kepler';
 
@@ -171,5 +171,17 @@ describe('moon phase name', () => {
   it('is New Moon either side of conjunction', () => {
     expect(moonPhase(2451550.1 - 1).name).toBe('New Moon');
     expect(moonPhase(2451550.1 + 1).name).toBe('New Moon');
+  });
+});
+
+describe('solarLongitude', () => {
+  // Sun seen from Earth, ecliptic longitude on the J2000 equinox, JPL Horizons.
+  it.each([
+    [2451545.0, 280.372],
+    [2461401.5, 274.845],
+    [2461588.5, 99.540],
+    [2470000.5, 110.128],
+  ])('matches Horizons at JD %f', (jd, lon) => {
+    expect(Math.abs(solarLongitude(jd) - lon)).toBeLessThan(0.02);
   });
 });

@@ -301,8 +301,10 @@ export function cometOrbitPath(
 // ─── Solar longitude (for meteor shower timing) ──────────────────────────────
 
 /**
- * Compute the Sun's ecliptic longitude for a given Julian Date.
- * Simplified formula accurate to ~0.01° (sufficient for meteor shower timing).
+ * Compute the Sun's ecliptic longitude for a given Julian Date, measured from
+ * the J2000 equinox, which is what the IAU shower list uses. The series gives
+ * the longitude from the equinox of the date; the last two terms take the
+ * precession since J2000 back out. Good to about 0.01°.
  */
 export function solarLongitude(jd: number): number {
   const T = (jd - 2451545.0) / 36525; // centuries from J2000
@@ -314,7 +316,7 @@ export function solarLongitude(jd: number): number {
   const C = (1.914602 - 0.004817 * T) * Math.sin(Mrad)
           + 0.019993 * Math.sin(2 * Mrad)
           + 0.000289 * Math.sin(3 * Mrad);
-  return norm(L0 + C);
+  return norm(L0 + C - 1.396971 * T - 0.0003086 * T * T);
 }
 
 // ─── Celestial coordinates (RA/Dec → Three.js) ──────────────────────────────

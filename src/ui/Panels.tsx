@@ -792,7 +792,7 @@ export default function Panels(props: PanelProps) {
             <Stat label="Radiant Dec" val={`${selMeteor.dec.toFixed(1)}°`} />
             <Stat label="Velocity" val={`${selMeteor.vg.toFixed(1)} km/s`} />
             <Stat label="Peak (sol. long.)" val={`${selMeteor.solarLonPeak.toFixed(1)}°`} />
-            <Stat label="Active window" val={`${selMeteor.solarLonStart.toFixed(1)}–${selMeteor.solarLonEnd.toFixed(1)}°`} />
+            <Stat label={selMeteor.windowEstimated ? 'Active window (est.)' : 'Active window'} val={`${selMeteor.solarLonStart.toFixed(1)}–${selMeteor.solarLonEnd.toFixed(1)}°`} />
             <Stat label="Parent body" val={selMeteor.parent || 'unknown'} />
           </div>
         </InfoPanel>

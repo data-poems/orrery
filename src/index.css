@@ -62,14 +62,16 @@ a:focus-visible,
 
 /* The tour's Skip button takes focus as soon as it appears, so a keyboard or
    switch user can leave with one press. Browsers draw the focus ring for that
-   scripted focus too, and the accent-colored ring read as an alert on an
-   otherwise empty screen. Focus brightens the button's own border instead. */
-.orrery-tour-skip {
-  border: 1px solid rgba(255, 255, 255, 0.24);
-}
+   scripted focus too, and a ring read as an alert on an otherwise empty
+   screen. It is plain text; focus brightens it and draws a hairline under it. */
+.orrery-tour-skip { color: rgba(255, 255, 255, 0.72); }
+.orrery-tour-skip:hover { color: #fff; }
 .orrery-tour-skip:focus-visible {
   outline: none;
-  border-color: rgba(255, 255, 255, 0.8);
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
 }
 
 .observatory-tour-button:hover { color: #fff !important; }

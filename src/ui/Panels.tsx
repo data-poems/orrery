@@ -844,7 +844,6 @@ export default function Panels(props: PanelProps) {
             { label: 'Surface', value: '5,772 K' },
           ] : planetStats}
           accent={accent}
-          accentRgb={accentRgb}
           onBack={props.onZoomOut}
           compact={compact}
           hudVisible={hudVisible}

@@ -5,7 +5,7 @@ import BottomCluster from './BottomCluster';
 describe('BottomCluster accessibility', () => {
   it('keeps an explicit return and tour stop when chrome is hidden', () => {
     const html = renderToStaticMarkup(<BottomCluster visible={false} accent="white"
-      accentRgb="255,255,255" onAction={() => undefined} atInnermost={false}
+      onAction={() => undefined} atInnermost={false}
       atOutermost={false} skyActive={false} tourActive />);
     expect(html).toContain('Show controls');
     expect(html).toContain('Stop tour');
@@ -16,7 +16,6 @@ describe('BottomCluster accessibility', () => {
       <BottomCluster
         visible
         accent="#ffffff"
-        accentRgb="255,255,255"
         onAction={() => undefined}
         atInnermost={false}
         atOutermost={false}
@@ -32,7 +31,7 @@ describe('BottomCluster accessibility', () => {
   });
   it('gives every tile the same shape: a glyph and a caption', () => {
     const html = renderToStaticMarkup(<BottomCluster visible accent="#ffffff"
-      accentRgb="255,255,255" onAction={() => undefined} atInnermost={false}
+      onAction={() => undefined} atInnermost={false}
       atOutermost={false} skyActive={false} tourActive={false} />);
     const buttons = html.match(/<button[\s\S]*?<\/button>/g) ?? [];
     expect(buttons).toHaveLength(6);

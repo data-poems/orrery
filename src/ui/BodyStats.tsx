@@ -22,7 +22,6 @@ export interface BodyStatsProps {
   color: string;
   stats: ReadonlyArray<BodyStat>;
   accent: string;
-  accentRgb: string;
   onBack: () => void;
   /** Compact (mobile/tablet) chip+bar form vs the desktop left-edge column. */
   compact: boolean;
@@ -49,7 +48,7 @@ function ArrowLeftIcon({ size = 18 }: { size?: number }) {
   );
 }
 
-export default function BodyStats({ name, subtitle, color, stats, accent, accentRgb, onBack, compact, hudVisible = true }: BodyStatsProps) {
+export default function BodyStats({ name, subtitle, color, stats, accent, onBack, compact, hudVisible = true }: BodyStatsProps) {
   // iPhone Duo: on the right page in book pose; hung from the fold in tabletop,
   // where the lower half has room for the details, so they start open.
   const duo = useDuoLayout();
@@ -133,39 +132,41 @@ export default function BodyStats({ name, subtitle, color, stats, accent, accent
           aria-label={`${name}, show details`}
           aria-expanded={false}
           style={{
-            ...surface, display: 'inline-flex', alignItems: 'center', gap: 9,
-            minHeight: 48, padding: '8px 14px', borderRadius: 24, cursor: 'pointer',
-            color: '#fff', fontSize: 16, letterSpacing: 0.5, textShadow: shadow,
+            // Plain text on the sky, like the controls below it.
+            background: 'none', border: 'none', fontFamily: 'inherit',
+            display: 'inline-flex', alignItems: 'center', gap: 9,
+            minHeight: 48, padding: '0 10px', cursor: 'pointer',
+            color: '#fff', fontSize: 17, letterSpacing: 0.5, textShadow: shadow,
           }}
         >
           {dot}
           <span style={{ whiteSpace: 'nowrap' }}>{name}</span>
-          <span style={{ color: 'rgba(255,255,255,0.8)', whiteSpace: 'nowrap' }}>· Details</span>
+          <span style={{ color: 'rgba(255,255,255,0.75)', fontStyle: 'italic', whiteSpace: 'nowrap' }}>details</span>
         </button>,
       );
     }
 
-    // Two 48-point icon tiles, matching the BottomCluster's minimum hit area:
-    // collapse (chevron-down → back to the chip) is neutral, back (arrow-left →
-    // clear the selection) carries the theme accent.
-    const iconTile = {
-      flexShrink: 0, width: 48, height: 48, padding: 0, borderRadius: 9,
+    // Two text buttons, 48 tall like the BottomCluster's: Zoom out clears the
+    // selection and carries the theme accent, Close folds the card away.
+    const textButton = {
+      flexShrink: 0, minWidth: 48, height: 48, padding: '0 6px',
+      background: 'none', border: 'none', fontFamily: 'inherit', fontSize: 15, letterSpacing: 0.3,
       display: 'grid', placeItems: 'center', cursor: 'pointer',
       WebkitTapHighlightColor: 'transparent',
     } as const;
 
     return wrap(
-      <div style={{ ...surface, padding: tabletop ? '16px 18px 18px' : '10px 12px 11px', borderRadius: 14 }}>
+      <div style={{ ...surface, padding: tabletop ? '16px 18px 18px' : '2px 10px 11px 14px', borderRadius: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 9, flexWrap: 'wrap' }}>
           {dot}
           <span style={{ color: '#fff', fontSize: tabletop ? 30 : 18, letterSpacing: 0.8, textShadow: shadow, flexShrink: 0 }}>{name}</span>
-          <span style={{ color: 'rgba(255,255,255,0.78)', fontSize: tabletop ? 17 : 14, textShadow: shadow, flex: '1 1 100%' }}>{subtitle}</span>
+          <span style={{ color: 'rgba(255,255,255,0.78)', fontSize: tabletop ? 17 : 14, fontStyle: 'italic', textShadow: shadow, flex: '1 1 auto' }}>{subtitle}</span>
           <button ref={closeButton} type="button" onClick={(e) => { e.stopPropagation(); toggledByUser.current = true; setExpanded(false); }} aria-label="Close details" aria-expanded={true}
-            style={{ ...iconTile, width: 'auto', padding: '0 12px', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.16)', color: 'rgba(255,255,255,0.82)' }}>
+            style={{ ...textButton, color: 'rgba(255,255,255,0.82)' }}>
             Close
           </button>
           <button type="button" onClick={(e) => { e.stopPropagation(); onBack(); }} aria-label="Zoom out to parent view"
-            style={{ ...iconTile, width: 'auto', padding: '0 12px', background: `rgba(${accentRgb},0.12)`, border: `1px solid rgba(${accentRgb},0.5)`, color: accent }}>
+            style={{ ...textButton, color: accent }}>
             Zoom out
           </button>
         </div>
@@ -207,8 +208,8 @@ export default function BodyStats({ name, subtitle, color, stats, accent, accent
         aria-label="Back (zoom out)"
         style={{
           position: 'absolute', top: 6, right: 6, width: 48, height: 48,
-          display: 'grid', placeItems: 'center', padding: 0, borderRadius: 9,
-          background: `rgba(${accentRgb},0.10)`, border: `1px solid rgba(${accentRgb},0.42)`,
+          display: 'grid', placeItems: 'center', padding: 0,
+          background: 'none', border: 'none',
           cursor: 'pointer', color: accent,
         }}
       >

@@ -1632,7 +1632,6 @@ function OrreryInner() {
           onVisibilityChange={setHudActive}
           pulse={pulseSkyToggle}
           accent={theme.uiAccent}
-          accentRgb={accentRgb}
           onAction={handleArcAction}
           atInnermost={atInnermost}
           atOutermost={atOutermost}
@@ -1666,15 +1665,14 @@ function OrreryInner() {
               zIndex: 25,
               minHeight: 48,
               minWidth: 48,
-              padding: '9px 18px',
-              borderRadius: 8,
-              background: 'rgba(0,0,0,0.4)',
-              color: 'rgba(255,255,255,0.86)',
-              backdropFilter: 'blur(8px)',
-              WebkitBackdropFilter: 'blur(8px)',
+              padding: '0 10px',
+              background: 'none',
+              border: 'none',
+              textShadow: '0 1px 4px rgba(0,0,0,0.9)',
               cursor: 'pointer',
               fontFamily: 'inherit',
-              fontSize: 15,
+              fontSize: 16,
+              fontStyle: 'italic',
               letterSpacing: 1,
               animation: 'orrery-fade-in 0.8s ease both',
             }}

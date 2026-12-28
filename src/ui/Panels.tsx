@@ -18,7 +18,7 @@ import { bokehCard, useIsMobile, useIsCompact, useTextScale, Z, BLUR } from './s
 import { PREFERS_REDUCED_MOTION } from '../lib/motion';
 import { useDuoLayout, type DuoLayout } from '../lib/duoFold';
 import BodyStats from './BodyStats';
-import type { CometDef } from '../data/comets';
+import { isPeriodicComet, type CometDef } from '../data/comets';
 import type { MeteorShower } from '../scene/Meteors';
 import { MYTHOLOGY, CONSTELLATION_NAMES } from '../data/mythology';
 import { OBSERVATORY_MODE } from '../lib/mode';
@@ -760,7 +760,7 @@ export default function Panels(props: PanelProps) {
         <InfoPanel
           sectionTitle="Comet"
           title={selComet.name}
-          subtitle={`${selComet.designation} · ${selComet.type === 'P' ? 'Periodic' : 'Long-period'} comet`}
+          subtitle={`${selComet.designation} · ${isPeriodicComet(selComet) ? 'Periodic' : 'Long-period'} comet`}
           description=""
           accent={accent} accentRgb={accentRgb} mobile={mobile}
           onClose={() => setSelComet(null)} closeLabel="Close comet info"

@@ -1,8 +1,11 @@
 // @vitest-environment jsdom
+/// <reference types="node" />
+import { readFileSync } from 'node:fs';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { CometDef } from '../data/comets';
 import Panels, { type PanelProps } from './Panels';
 
 const props: PanelProps = {
@@ -50,4 +53,19 @@ it('keeps focus on an About link across clock updates and restores it on close',
     host.remove();
     opener.remove();
   }
+});
+
+// Periods from JPL's small-body database: 33, 64 and 134 years. Under 200 is periodic.
+it.each(['C/2025 A3', 'C/2013 C2', 'C/2012 Q1'])('%s is not called long-period', (name) => {
+  const comets = JSON.parse(readFileSync('public/data/comets.json', 'utf8')) as CometDef[];
+  const comet = comets.find(c => c.name.startsWith(name))!;
+  const html = renderToStaticMarkup(<Panels {...props} selComet={comet} />);
+  expect(html).toContain('Periodic comet');
+  expect(html).not.toContain('Long-period');
+});
+
+it('still calls a near-parabolic comet long-period', () => {
+  const comets = JSON.parse(readFileSync('public/data/comets.json', 'utf8')) as CometDef[];
+  const comet = comets.find(c => c.name.startsWith('C/2019 L3'))!;
+  expect(renderToStaticMarkup(<Panels {...props} selComet={comet} />)).toContain('Long-period comet');
 });

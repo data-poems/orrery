@@ -19,10 +19,11 @@ All notable changes to Orrery are documented here.
   the window's width) until something else was selected.
 - The opening tour starts outside the Oort cloud. It began about 1,650 units
   from the Sun, inside the cloud's inner edge, and was among the planets
-  within two seconds. Now the first frame shows the whole shell from 120,000
-  units out with the Sun a point of light at its centre, and the camera falls
-  through the cloud to the planets and on to Earth: 19.6 seconds in all, 15
-  before. The first title reads Oort Cloud.
+  within two seconds. Now the first frame shows the whole shell from 150,000
+  units out with the Sun a point of light at its centre. The camera drifts in
+  for three seconds, still outside the shell, so the title (Oort Cloud) is up
+  while the whole cloud is in view, then falls through it to the planets and
+  on to Earth: 22 seconds in all, 15 before.
 - The Oort cloud is drawn. Its 5,000 particles were solids under one unit
   across, a small fraction of a pixel from anywhere the cloud is seen, so the
   layer showed nothing in the tour or in the Oort and Deep Space views. They

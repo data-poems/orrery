@@ -103,14 +103,17 @@ export function cameraToPose(pos: Vec3, look: Vec3): OrbitPose {
 const EARTH = 2;
 
 /** Seconds from the first frame to the landing at Earth. */
-export const CINEMATIC_DURATION = 19.6;
+export const CINEMATIC_DURATION = 22;
 
 /**
  * Where the flight begins: outside the Oort cloud (drawn out to 50,000), far
  * enough back that the whole shell fits the view. The system starts as a point
  * of light inside it.
  */
-export const CINEMATIC_START_DISTANCE = 120000;
+export const CINEMATIC_START_DISTANCE = 150000;
+
+/** Seconds the flight spends outside the cloud before it dives. */
+export const CINEMATIC_OPENING_SECONDS = 3;
 
 
 export interface CinematicPhase {
@@ -128,9 +131,9 @@ export interface CinematicPhase {
 
 export const CINEMATIC_PHASES: CinematicPhase[] = [
   { label: 'Oort Cloud', start: 0, still: 0, deepSpace: true, dwarf: true, asteroidBelt: false },
-  { label: 'Solar System', start: 7.8, still: 11.2, deepSpace: false, dwarf: true, asteroidBelt: true },
-  { label: 'Inner Planets', start: 13.2, still: 15.2, deepSpace: false, dwarf: false, asteroidBelt: true },
-  { label: 'Earth', start: 16.4, still: CINEMATIC_DURATION, deepSpace: false, dwarf: false, asteroidBelt: false, highlightPlanet: EARTH },
+  { label: 'Solar System', start: 10.2, still: 13.6, deepSpace: false, dwarf: true, asteroidBelt: true },
+  { label: 'Inner Planets', start: 15.6, still: 17.6, deepSpace: false, dwarf: false, asteroidBelt: true },
+  { label: 'Earth', start: 18.8, still: CINEMATIC_DURATION, deepSpace: false, dwarf: false, asteroidBelt: false, highlightPlanet: EARTH },
 ];
 
 export function cinematicPhaseAt(t: number): number {
@@ -144,28 +147,31 @@ export function cinematicPhaseAt(t: number): number {
 // Keyframes. Distance is keyed in log10 so a dive across four orders of
 // magnitude reads as steady motion. The keys are spaced so the zoom rate stays
 // within about a factor of three of itself for the whole flight: it eases a
-// little where the eye takes in the whole system (around 11 s) and the inner
-// planets (around 15 s), and the camera keeps circling through both, so the
+// little where the eye takes in the whole system (around 13 s) and the inner
+// planets (around 17 s), and the camera keeps circling through both, so the
 // flight breathes without ever stopping.
 //
-// The first stretch falls through the Oort cloud: from outside the shell to
-// its inner edge (2,000) in about four seconds, with the planets' orbits
-// coming into view just after.
-const KEY_T = [0, 4.6, 8.2, 11.2, 14, 16, CINEMATIC_DURATION];
+// The opening is slower than the rest on purpose. For the first three seconds
+// the camera only drifts in, staying outside the Oort cloud (to 75,000, the
+// shell ends at 50,000), so the title is up while the whole shell is still in
+// view and names what it is. Then it falls through the cloud to its inner
+// edge (2,000) in four seconds, with the planets' orbits coming into view
+// just after.
+const KEY_T = [0, CINEMATIC_OPENING_SECONDS, 7, 10.6, 13.6, 16.4, 18.4, CINEMATIC_DURATION];
 const START_DIST = CINEMATIC_START_DISTANCE;
-const KEY_LOG_DIST_HEAD = [Math.log10(START_DIST), Math.log10(1650), Math.log10(110), Math.log10(34), Math.log10(6), Math.log10(2.7)];
+const KEY_LOG_DIST_HEAD = [Math.log10(START_DIST), Math.log10(75000), Math.log10(1650), Math.log10(110), Math.log10(34), Math.log10(6), Math.log10(2.7)];
 /**
  * How much of the narrow-screen fit each of those keys takes. The opening key
  * takes about half: the cloud is a sphere, so a phone has to stand further
  * back to see all of it, but the far plane limits how far.
  */
-const KEY_FIT_SHARE = [0.55, 1, 1, 1, 0.6, 0.25];
-const EL_T = [0, 11.2, 16, CINEMATIC_DURATION];
+const KEY_FIT_SHARE = [0.55, 0.55, 1, 1, 1, 0.6, 0.25];
+const EL_T = [0, 13.6, 18.4, CINEMATIC_DURATION];
 const EL_V = [0.571, 0.62, 0.52, FOCUS_ELEVATION];
 /** Radians the camera circles through over the whole flight (about 95 degrees). */
 const SWEEP = 1.65;
 /** When the look-at point starts sliding from the Sun to Earth. */
-const HANDOFF_START = 14;
+const HANDOFF_START = 16.4;
 
 /**
  * Monotone cubic interpolation (Fritsch-Carlson) with flat ends: passes

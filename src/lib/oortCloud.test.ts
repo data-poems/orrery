@@ -33,7 +33,7 @@ describe('Oort cloud', () => {
 
   it('is gone before the tour reaches the planets', () => {
     // Orbit rings start to draw inside 600; the cloud must be out by then.
-    for (let t = 0; t <= 19; t += 0.1) {
+    for (let t = 0; t <= 22; t += 0.1) {
       const d = cinematicPose(t, [1, 0, 0]).dist;
       if (d < 600) expect(oortVisibility(d)).toBe(0);
     }

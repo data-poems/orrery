@@ -82,7 +82,7 @@ function OortCloud() {
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[positions, 3]} />
         </bufferGeometry>
-        <pointsMaterial ref={cloudMat} color="#aaccff" size={1.5} sizeAttenuation={false} transparent opacity={0}
+        <pointsMaterial ref={cloudMat} color="#8fc4ff" size={1.5} sizeAttenuation={false} transparent opacity={0}
           toneMapped={false} blending={THREE.AdditiveBlending} depthWrite={false} />
       </points>
       <points frustumCulled={false}>

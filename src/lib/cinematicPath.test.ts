@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   CINEMATIC_DURATION,
+  CINEMATIC_OPENING_SECONDS,
   CINEMATIC_PHASES,
   FOCUS_ELEVATION,
   alignAzimuth,
@@ -63,13 +64,22 @@ describe('cinematic flight path', () => {
     }
   });
 
+  it('stays outside the Oort cloud until the title has had time to appear', () => {
+    // The title fades in over the first 1.6 seconds (Orrery.tsx).
+    for (let t = 0; t <= CINEMATIC_OPENING_SECONDS; t += 0.1) {
+      expect(cinematicPose(t, EARTH).dist).toBeGreaterThan(OORT_CLOUD.outerRadius * 1.4);
+    }
+    expect(cinematicPose(2, EARTH).dist).toBeGreaterThan(OORT_CLOUD.outerRadius * 2);
+  });
+
   it('only ever moves inward: no reversals, no stops before the landing', () => {
     let prev = cinematicPose(0, EARTH).dist;
     for (let t = 0.5; t <= CINEMATIC_DURATION - 0.5; t += FRAME) {
       const d = cinematicPose(t, EARTH).dist;
       expect(d).toBeLessThan(prev);
-      // Never slower than a tenth of a decade per second mid-flight.
-      expect((Math.log10(prev) - Math.log10(d)) / FRAME).toBeGreaterThan(0.1);
+      // Never slower than a tenth of a decade per second once it dives. The
+      // opening drift outside the cloud is slower, but still always inward.
+      if (t > CINEMATIC_OPENING_SECONDS) expect((Math.log10(prev) - Math.log10(d)) / FRAME).toBeGreaterThan(0.1);
       prev = d;
     }
   });
@@ -163,14 +173,14 @@ describe('narrow screens', () => {
     expect(view.fit).toBeCloseTo(portraitFit(PHONE), 9);
     expect(cinematicPose(0, EARTH, view).dist).toBeGreaterThan(cinematicPose(0, EARTH).dist * 1.5);
     expect(cinematicPose(0, EARTH, cinematicViewFor(0.2)).dist + OORT_CLOUD.outerRadius).toBeLessThan(400000);
-    expect(cinematicPose(11.2, EARTH, view).dist).toBeCloseTo(cinematicPose(11.2, EARTH).dist * view.fit, 6);
+    expect(cinematicPose(13.6, EARTH, view).dist).toBeCloseTo(cinematicPose(13.6, EARTH).dist * view.fit, 6);
     expect(cinematicPose(CINEMATIC_DURATION, EARTH, view).dist).toBeCloseTo(planetFocusDistance(2, PHONE), 9);
     // Still one continuous dive: always inward, never stopped, no rush.
     let prev = cinematicPose(0.5 - FRAME, EARTH, view).dist;
     for (let t = 0.5; t <= CINEMATIC_DURATION - 0.5; t += FRAME) {
       const d = cinematicPose(t, EARTH, view).dist;
       const rate = (Math.log10(prev) - Math.log10(d)) / FRAME;
-      expect(rate).toBeGreaterThan(0.1);
+      expect(rate).toBeGreaterThan(t > CINEMATIC_OPENING_SECONDS ? 0.1 : 0);
       expect(rate).toBeLessThan(0.6);
       prev = d;
     }

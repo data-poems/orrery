@@ -69,3 +69,9 @@ it('still calls a near-parabolic comet long-period', () => {
   const comet = comets.find(c => c.name.startsWith('C/2019 L3'))!;
   expect(renderToStaticMarkup(<Panels {...props} selComet={comet} />)).toContain('Long-period comet');
 });
+
+it('the Sun card gives the nominal IAU temperature and the current mass', () => {
+  const html = renderToStaticMarkup(<Panels {...props} selSun />);
+  expect(html).toContain('5,772 K');      // IAU 2015 Resolution B3; NASA Sun fact sheet
+  expect(html).toContain('1.988e30 kg');  // JPL GM of the Sun divided by G
+});

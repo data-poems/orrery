@@ -838,8 +838,8 @@ export default function Panels(props: PanelProps) {
           stats={selectedMoon ? moonStats : selSun ? [
             { label: 'Type', value: 'G2V' },
             { label: 'Radius', value: '695,700 km' },
-            { label: 'Mass', value: '1.989e30 kg' },
-            { label: 'Surface', value: '5,778 K' },
+            { label: 'Mass', value: '1.988e30 kg' },
+            { label: 'Surface', value: '5,772 K' },
           ] : planetStats}
           accent={accent}
           accentRgb={accentRgb}

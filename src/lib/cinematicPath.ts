@@ -103,7 +103,14 @@ export function cameraToPose(pos: Vec3, look: Vec3): OrbitPose {
 const EARTH = 2;
 
 /** Seconds from the first frame to the landing at Earth. */
-export const CINEMATIC_DURATION = 15;
+export const CINEMATIC_DURATION = 19.6;
+
+/**
+ * Where the flight begins: outside the Oort cloud (drawn out to 50,000), far
+ * enough back that the whole shell fits the view. The system starts as a point
+ * of light inside it.
+ */
+export const CINEMATIC_START_DISTANCE = 120000;
 
 
 export interface CinematicPhase {
@@ -120,10 +127,10 @@ export interface CinematicPhase {
 }
 
 export const CINEMATIC_PHASES: CinematicPhase[] = [
-  { label: 'Deep Space', start: 0, still: 0, deepSpace: true, dwarf: true, asteroidBelt: false },
-  { label: 'Solar System', start: 3.2, still: 6.6, deepSpace: false, dwarf: true, asteroidBelt: true },
-  { label: 'Inner Planets', start: 8.6, still: 10.6, deepSpace: false, dwarf: false, asteroidBelt: true },
-  { label: 'Earth', start: 11.8, still: CINEMATIC_DURATION, deepSpace: false, dwarf: false, asteroidBelt: false, highlightPlanet: EARTH },
+  { label: 'Oort Cloud', start: 0, still: 0, deepSpace: true, dwarf: true, asteroidBelt: false },
+  { label: 'Solar System', start: 7.8, still: 11.2, deepSpace: false, dwarf: true, asteroidBelt: true },
+  { label: 'Inner Planets', start: 13.2, still: 15.2, deepSpace: false, dwarf: false, asteroidBelt: true },
+  { label: 'Earth', start: 16.4, still: CINEMATIC_DURATION, deepSpace: false, dwarf: false, asteroidBelt: false, highlightPlanet: EARTH },
 ];
 
 export function cinematicPhaseAt(t: number): number {
@@ -137,20 +144,28 @@ export function cinematicPhaseAt(t: number): number {
 // Keyframes. Distance is keyed in log10 so a dive across four orders of
 // magnitude reads as steady motion. The keys are spaced so the zoom rate stays
 // within about a factor of three of itself for the whole flight: it eases a
-// little where the eye takes in the whole system (around 6 s) and the inner
-// planets (around 11 s), and the camera keeps circling through both, so the
+// little where the eye takes in the whole system (around 11 s) and the inner
+// planets (around 15 s), and the camera keeps circling through both, so the
 // flight breathes without ever stopping.
-const KEY_T = [0, 3.6, 6.6, 9.4, 11.4, CINEMATIC_DURATION];
-const START_DIST = 1650;
-const KEY_LOG_DIST_HEAD = [Math.log10(START_DIST), Math.log10(110), Math.log10(34), Math.log10(6), Math.log10(2.7)];
-/** How much of the narrow-screen fit each of those keys takes. */
-const KEY_FIT_SHARE = [1, 1, 1, 0.6, 0.25];
-const EL_T = [0, 6.6, 11.4, CINEMATIC_DURATION];
+//
+// The first stretch falls through the Oort cloud: from outside the shell to
+// its inner edge (2,000) in about four seconds, with the planets' orbits
+// coming into view just after.
+const KEY_T = [0, 4.6, 8.2, 11.2, 14, 16, CINEMATIC_DURATION];
+const START_DIST = CINEMATIC_START_DISTANCE;
+const KEY_LOG_DIST_HEAD = [Math.log10(START_DIST), Math.log10(1650), Math.log10(110), Math.log10(34), Math.log10(6), Math.log10(2.7)];
+/**
+ * How much of the narrow-screen fit each of those keys takes. The opening key
+ * takes about half: the cloud is a sphere, so a phone has to stand further
+ * back to see all of it, but the far plane limits how far.
+ */
+const KEY_FIT_SHARE = [0.55, 1, 1, 1, 0.6, 0.25];
+const EL_T = [0, 11.2, 16, CINEMATIC_DURATION];
 const EL_V = [0.571, 0.62, 0.52, FOCUS_ELEVATION];
-/** Radians the camera circles through over the whole flight (about 80 degrees). */
-const SWEEP = 1.4;
+/** Radians the camera circles through over the whole flight (about 95 degrees). */
+const SWEEP = 1.65;
 /** When the look-at point starts sliding from the Sun to Earth. */
-const HANDOFF_START = 9.4;
+const HANDOFF_START = 14;
 
 /**
  * Monotone cubic interpolation (Fritsch-Carlson) with flat ends: passes
@@ -250,7 +265,7 @@ export function cinematicPose(t: number, earth: Vec3, view: CinematicView = WIDE
  */
 export function cinematicEntrySeconds(entry: OrbitPose): number {
   const decades = Math.abs(Math.log10(START_DIST) - Math.log10(Math.max(1e-3, entry.dist)));
-  return Math.max(1.5, Math.min(4.5, 1 + 0.9 * decades));
+  return Math.max(1.5, Math.min(6, 1 + 0.9 * decades));
 }
 
 /**

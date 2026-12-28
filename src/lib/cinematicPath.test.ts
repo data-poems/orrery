@@ -19,6 +19,7 @@ import {
   sunlitAzimuth,
   type Vec3,
 } from './cinematicPath';
+import { OORT_CLOUD } from '../data/deepspace';
 
 const EARTH: Vec3 = [0.42, 0.0, 0.9];
 const FRAME = 1 / 60;
@@ -38,7 +39,10 @@ describe('cinematic flight path', () => {
   it('starts in deep space, at rest, looking at the Sun', () => {
     const start = cinematicPose(0, EARTH);
     expect(start.center).toEqual([0, 0, 0]);
-    expect(start.dist).toBeGreaterThan(1000);
+    // Outside the Oort cloud's outer edge, and inside the camera's far plane
+    // even after the cloud's far side is added.
+    expect(start.dist).toBeGreaterThan(OORT_CLOUD.outerRadius * 2);
+    expect(start.dist + OORT_CLOUD.outerRadius).toBeLessThan(400000);
     const next = cinematicPose(FRAME, EARTH);
     expect(Math.abs(Math.log10(next.dist) - Math.log10(start.dist))).toBeLessThan(1e-4);
   });
@@ -157,7 +161,9 @@ describe('narrow screens', () => {
   it('the tour stands further back on a phone and still lands at the phone close-up', () => {
     const view = cinematicViewFor(PHONE);
     expect(view.fit).toBeCloseTo(portraitFit(PHONE), 9);
-    expect(cinematicPose(0, EARTH, view).dist).toBeCloseTo(cinematicPose(0, EARTH).dist * view.fit, 6);
+    expect(cinematicPose(0, EARTH, view).dist).toBeGreaterThan(cinematicPose(0, EARTH).dist * 1.5);
+    expect(cinematicPose(0, EARTH, cinematicViewFor(0.2)).dist + OORT_CLOUD.outerRadius).toBeLessThan(400000);
+    expect(cinematicPose(11.2, EARTH, view).dist).toBeCloseTo(cinematicPose(11.2, EARTH).dist * view.fit, 6);
     expect(cinematicPose(CINEMATIC_DURATION, EARTH, view).dist).toBeCloseTo(planetFocusDistance(2, PHONE), 9);
     // Still one continuous dive: always inward, never stopped, no rush.
     let prev = cinematicPose(0.5 - FRAME, EARTH, view).dist;
@@ -205,9 +211,9 @@ describe('pose helpers', () => {
 
   it('a replay pulls back for longer the closer in it starts', () => {
     const near = cinematicEntrySeconds({ center: [1, 0, 0], dist: 0.5, az: 0, el: 0.4 });
-    const far = cinematicEntrySeconds({ center: [0, 0, 0], dist: 1400, az: 0, el: 0.4 });
+    const far = cinematicEntrySeconds({ center: [0, 0, 0], dist: 60000, az: 0, el: 0.4 });
     expect(near).toBeGreaterThan(far);
-    expect(near).toBeLessThanOrEqual(4.5);
+    expect(near).toBeLessThanOrEqual(6);
     expect(far).toBe(1.5);
   });
 

@@ -6,6 +6,17 @@ All notable changes to Orrery are documented here.
 
 ### Fixed
 
+- The opening tour starts outside the Oort cloud. It began about 1,650 units
+  from the Sun, inside the cloud's inner edge, and was among the planets
+  within two seconds. Now the first frame shows the whole shell from 120,000
+  units out with the Sun a point of light at its centre, and the camera falls
+  through the cloud to the planets and on to Earth: 19.6 seconds in all, 15
+  before. The first title reads Oort Cloud.
+- The Oort cloud is drawn. Its 5,000 particles were solids under one unit
+  across, a small fraction of a pixel from anywhere the cloud is seen, so the
+  layer showed nothing in the tour or in the Oort and Deep Space views. They
+  are points of a fixed size on screen now, fading out inside 3,000 units so
+  they are never mistaken for stars among the planets.
 - On a narrow screen every overview stands further back, so it shows the same
   width of the system as on a wide one. On a phone the System view stopped at
   Saturn and the Outer view cut off Neptune. The tour does the same, the +/-

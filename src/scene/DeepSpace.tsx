@@ -15,6 +15,7 @@ import {
   heliocentricXYZ, raDecToSphere,
 } from '../data/deepspace';
 import { OBSERVATORY_MODE } from '../lib/mode';
+import { oortPositions, oortVisibility } from '../lib/oortCloud';
 import type { Spacecraft, NearStar, GalaxyMarker } from '../data/deepspace';
 
 // Simple additive-blended glow sphere used throughout deep space markers
@@ -38,63 +39,60 @@ function GlowSphere({ color, opacity, position, scale }: {
 
 const DEEP_SPACE_SPHERE_RADIUS = 920;
 
-// ─── Oort Cloud (instanced particle shell) ──────────────────────────────────
+// ─── Oort Cloud (point shell) ───────────────────────────────────────────────
 
+/*
+ * The cloud is drawn as points of a fixed size on screen. It used to be 5,000
+ * small solids under a unit across: at the distances the cloud is seen from
+ * (hundreds to tens of thousands of units) each covered a small fraction of a
+ * pixel, so the layer drew nothing. Fixed-size points show the shell from
+ * outside, from within, and streaming past on the way in.
+ *
+ * With it sits the Sun as a single point: from out here the Sun's disc is far
+ * below a pixel too, and the shell needs its centre.
+ */
 function OortCloud() {
-  const meshRef = useRef<THREE.InstancedMesh>(null);
-  const initializedRef = useRef(false);
+  const cloudMat = useRef<THREE.PointsMaterial>(null);
+  const sunMat = useRef<THREE.PointsMaterial>(null);
+  const groupRef = useRef<THREE.Group>(null);
+  const [positions] = useState(() => oortPositions(OORT_CLOUD.particleCount));
+  const [sunPosition] = useState(() => new Float32Array(3));
 
-  const [matrices] = useState(() => {
-    const { innerRadius, outerRadius, particleCount } = OORT_CLOUD;
-    const arr = new Float32Array(particleCount * 16);
-    const mat4 = new THREE.Matrix4();
-
-    for (let i = 0; i < particleCount; i++) {
-      // Spherical shell distribution
-      const u = Math.random();
-      // Bias toward outer regions (cubic distribution in radius)
-      const r = innerRadius + (outerRadius - innerRadius) * Math.cbrt(u);
-      const theta = Math.acos(2 * Math.random() - 1);
-      const phi = Math.random() * Math.PI * 2;
-
-      const x = r * Math.sin(theta) * Math.cos(phi);
-      const y = r * Math.cos(theta);
-      const z = r * Math.sin(theta) * Math.sin(phi);
-
-      const scale = 0.3 + Math.random() * 0.5;
-      mat4.makeTranslation(x, y, z);
-      mat4.scale(new THREE.Vector3(scale, scale, scale));
-      mat4.toArray(arr, i * 16);
+  useFrame(({ camera, gl }, dt) => {
+    const k = oortVisibility(camera.position.length());
+    const dpr = gl.getPixelRatio();
+    if (cloudMat.current) {
+      cloudMat.current.opacity = 0.7 * k;
+      cloudMat.current.size = 1.5 * dpr;
     }
-    return arr;
-  });
-
-  // Apply matrices on mount
-  useFrame(() => {
-    const mesh = meshRef.current;
-    if (!mesh || initializedRef.current) return;
-    const { particleCount } = OORT_CLOUD;
-    const mat4 = new THREE.Matrix4();
-    for (let i = 0; i < particleCount; i++) {
-      mat4.fromArray(matrices, i * 16);
-      mesh.setMatrixAt(i, mat4);
+    if (sunMat.current) {
+      sunMat.current.opacity = 0.95 * k;
+      sunMat.current.size = 3.2 * dpr;
     }
-    mesh.instanceMatrix.needsUpdate = true;
-    initializedRef.current = true;
-  });
-
-  // Slow rotation for visual interest
-  useFrame((_, dt) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y += dt * 0.0005;
+    if (groupRef.current) {
+      groupRef.current.visible = k > 0.004;
+      // Slow rotation for visual interest
+      groupRef.current.rotation.y += dt * 0.0005;
     }
   });
 
   return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, OORT_CLOUD.particleCount]}>
-      <icosahedronGeometry args={[1, 0]} />
-      <meshBasicMaterial color="#aaccff" transparent opacity={0.12} toneMapped={false} blending={THREE.AdditiveBlending} depthWrite={false} />
-    </instancedMesh>
+    <group ref={groupRef}>
+      <points frustumCulled={false}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        </bufferGeometry>
+        <pointsMaterial ref={cloudMat} color="#aaccff" size={1.5} sizeAttenuation={false} transparent opacity={0}
+          toneMapped={false} blending={THREE.AdditiveBlending} depthWrite={false} />
+      </points>
+      <points frustumCulled={false}>
+        <bufferGeometry>
+          <bufferAttribute attach="attributes-position" args={[sunPosition, 3]} />
+        </bufferGeometry>
+        <pointsMaterial ref={sunMat} color="#ffe9b8" size={3.2} sizeAttenuation={false} transparent opacity={0}
+          toneMapped={false} blending={THREE.AdditiveBlending} depthWrite={false} />
+      </points>
+    </group>
   );
 }
 

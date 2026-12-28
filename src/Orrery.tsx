@@ -1475,7 +1475,8 @@ function OrreryInner() {
           position: OBSERVATORY_MODE ? [1, 0.001, 0] : [0, 3, 4],
           fov: 55,
           near: 0.02,
-          far: 250000,
+          // Past the far side of the Oort cloud from the tour's opening frame.
+          far: 400000,
         }}
         style={duoLayout?.kind === 'tabletop'
           ? { position: 'absolute', top: 0, left: 0, right: 0, height: duoLayout.foldTop }

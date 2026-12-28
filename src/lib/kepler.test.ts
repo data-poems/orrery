@@ -1,5 +1,8 @@
+/// <reference types="node" />
 import { describe, it, expect } from 'vitest';
-import { jdToDate, julianDate, planetXYZ, raDecTo3D, orbitPath, orbitPathEpoch, moonOrbitPath } from './kepler';
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { cometXYZ, moonPhase, solarLongitude, ringQuaternion, jdToDate, julianDate, planetXYZ, raDecTo3D, orbitPath, orbitPathEpoch, moonOrbitPath } from './kepler';
 import { heliocentricXYZ, NEARBY_STARS, raDecToSphere } from '../data/deepspace';
 import type { PlanetDef } from './kepler';
 
@@ -20,7 +23,7 @@ const JUPITER: PlanetDef = {
   name: 'Jupiter', a: 5.20289, e: 0.04839, I: 1.304, L: 34.396, wBar: 14.728, omega: 100.474,
   aR: -0.0001161, eR: -0.00013, IR: -0.002, LR: 3034.746, wR: 0.213, oR: 0.205,
   radius: 0.16, tex: 'jupiter', color: '#cc9966', period: 4332.59,
-  distAU: '5.2', moons: 95, type: 'Gas Giant', surfaceTemp: '', gravity: '',
+  distAU: '5.2', moons: 115, type: 'Gas Giant', surfaceTemp: '', gravity: '',
 };
 
 const TOL = 0.005;
@@ -77,6 +80,13 @@ describe('julianDate', () => {
   });
 });
 
+describe('jdToDate in early years', () => {
+  it.each(['0001-01-01T00:00:00.000Z', '0050-06-01T00:00:00.000Z', '1500-03-01T00:00:00.000Z', '1582-10-10T00:00:00.000Z'])(
+    '%s survives the trip to a Julian date and back', (iso) => {
+      expect(jdToDate(julianDate(new Date(iso))).toISOString()).toBe(iso);
+    });
+});
+
 describe('orbit line geometry stays stable while time runs', () => {
   const DAY = 1 / 36525;
 
@@ -98,7 +108,7 @@ describe('orbit line geometry stays stable while time runs', () => {
     expect(worst).toBeLessThan(1e-6);
   });
 
-  it('matches the former world-space moon orbit once translated to the parent', () => {
+  it('matches the world-space moon orbit once translated to the parent', () => {
     const parent: [number, number, number] = [-4.81, 0.11, 1.37];
     const a = 0.09, incDeg = 1.8;
     const inc = incDeg * (Math.PI / 180);
@@ -108,7 +118,70 @@ describe('orbit line geometry stays stable while time runs', () => {
       const theta = (i / 64) * Math.PI * 2;
       expect(p.x + parent[0]).toBeCloseTo(parent[0] + a * Math.cos(theta), 12);
       expect(p.y + parent[1]).toBeCloseTo(parent[1] + a * Math.sin(inc) * Math.sin(theta), 12);
-      expect(p.z + parent[2]).toBeCloseTo(parent[2] + a * Math.sin(theta) * Math.cos(inc), 12);
+      expect(p.z + parent[2]).toBeCloseTo(parent[2] - a * Math.sin(theta) * Math.cos(inc), 12);
     });
+  });
+});
+
+describe('comets on hyperbolic orbits', () => {
+  const comets = JSON.parse(readFileSync('public/data/comets.json', 'utf8')) as {
+    name: string; q: number; e: number; i: number; om: number; w: number; tp_jd: number;
+  }[];
+  // Distance from the Sun on 2026-12-27 00:00 UT, JPL Horizons (centre 500@10), in AU.
+  const HORIZONS_AU: [string, number][] = [
+    ['C/2019 L3', 13.70], ['C/2022 N2', 5.78], ['C/2025 M3', 6.56],
+    ['C/2020 V2', 11.49], ['C/2014 UN271', 13.32], ['C/2022 R6', 7.32],
+  ];
+
+  it.each(HORIZONS_AU)('%s is at its Horizons distance', (name, au) => {
+    const c = comets.find(x => x.name.startsWith(name))!;
+    expect(c.e).toBeGreaterThan(1.001);
+    const r = Math.hypot(...cometXYZ(c.q, c.e, c.i, c.om, c.w, c.tp_jd, 2461401.5));
+    expect(Math.abs(r - au)).toBeLessThan(0.1);
+  });
+});
+
+describe("Saturn's rings", () => {
+  // IAU pole of Saturn at J2000 (Archinal et al. 2018).
+  const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(ringQuaternion(40.589, 83.537));
+
+  it('lie square to the pole', () => {
+    const pole = new THREE.Vector3(...raDecTo3D(40.589, 83.537, 1));
+    expect(normal.angleTo(pole)).toBeLessThan(1e-9);
+  });
+
+  it('are tipped 28 degrees from the ecliptic, toward ecliptic longitude 80', () => {
+    // Scene axes are [x, north, -y].
+    expect(Math.acos(normal.y) * 180 / Math.PI).toBeCloseTo(28.05, 1);
+    expect(Math.atan2(-normal.z, normal.x) * 180 / Math.PI).toBeCloseTo(79.5, 0);
+  });
+});
+
+describe('moon phase name', () => {
+  // Moon minus Sun in geocentric ecliptic longitude, JPL Horizons. Each name
+  // covers 45 degrees centred on its phase, so Full Moon runs 157.5 to 202.5.
+  it.each([
+    [2461401.5, 221.4, 'Waning Gibbous'],
+    [2474033.5, 130.0, 'Waxing Gibbous'],
+    [2451545.0, 302.9, 'Waning Crescent'],
+  ])('JD %f, elongation %f, is %s', (jd, _elongation, name) => {
+    expect(moonPhase(jd).name).toBe(name);
+  });
+
+  it('is New Moon either side of conjunction', () => {
+    expect(moonPhase(2451550.1 - 1).name).toBe('New Moon');
+    expect(moonPhase(2451550.1 + 1).name).toBe('New Moon');
+  });
+});
+
+describe('solarLongitude', () => {
+  // Sun seen from Earth, ecliptic longitude on the J2000 equinox, JPL Horizons.
+  it.each([
+    [2451545.0, 280.372],
+    [2461401.5, 274.845],
+    [2461588.5, 99.540],
+    [2470000.5, 110.128],
+  ])('matches Horizons at JD %f', (jd, lon) => {
+    expect(Math.abs(solarLongitude(jd) - lon)).toBeLessThan(0.02);
   });
 });

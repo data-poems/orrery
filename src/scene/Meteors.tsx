@@ -26,6 +26,8 @@ interface MeteorShower {
   solarLonEnd: number;
   vg: number;
   parent: string;
+  /** True when no published window contains the peak, so the window is peak ± 5°. */
+  windowEstimated?: boolean;
 }
 
 /** Check if a solar longitude falls within a shower's activity window */

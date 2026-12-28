@@ -18,7 +18,7 @@ import { bokehCard, useIsMobile, useIsCompact, useTextScale, Z, BLUR } from './s
 import { PREFERS_REDUCED_MOTION } from '../lib/motion';
 import { useDuoLayout, type DuoLayout } from '../lib/duoFold';
 import BodyStats from './BodyStats';
-import type { CometDef } from '../data/comets';
+import { isPeriodicComet, type CometDef } from '../data/comets';
 import type { MeteorShower } from '../scene/Meteors';
 import { MYTHOLOGY, CONSTELLATION_NAMES } from '../data/mythology';
 import { OBSERVATORY_MODE } from '../lib/mode';
@@ -155,12 +155,13 @@ function AboutDialog({ open, onClose, accent, accentRgb }: {
 
   const catalogSources = [
     { label: '41,487 stars, 5,019 on small screens · HYG Database', href: 'https://astronexus.com/projects/hyg' },
-    { label: '88 constellations · IAU / d3-celestial', href: 'https://github.com/ofrohn/d3-celestial' },
-    { label: '8 planets + 3 dwarf planets · JPL Horizons', href: 'https://ssd.jpl.nasa.gov/horizons/' },
-    { label: '30 moons · JPL Horizons', href: 'https://ssd.jpl.nasa.gov/horizons/' },
+    { label: '88 constellations · lines from d3-celestial', href: 'https://github.com/ofrohn/d3-celestial' },
+    { label: '8 planets · JPL approximate positions', href: 'https://ssd.jpl.nasa.gov/planets/approx_pos.html' },
+    { label: '3 dwarf planets · JPL Horizons', href: 'https://ssd.jpl.nasa.gov/horizons/' },
+    { label: '30 moons · real periods, simplified orbits', href: 'https://ssd.jpl.nasa.gov/horizons/' },
     { label: '5,000 main-belt asteroids · synthetic Kirkwood model', href: 'https://en.wikipedia.org/wiki/Kirkwood_gap' },
     { label: '95 comets · MPC CometEls.txt', href: 'https://minorplanetcenter.net/iau/Ephemerides/Comets/Soft03Cmt.txt' },
-    { label: '113 meteor showers · IAU Meteor Data Center', href: 'https://www.ta3.sk/IAUC22DB/MDC2007/' },
+    { label: '113 meteor showers · IAU Meteor Data Center', href: 'https://www.ta3.sk/IAUC22DB/MDC2022/' },
     { label: '5 spacecraft · approximate distances for 2026, NASA/JPL', href: 'https://eyes.nasa.gov/apps/solar-system/#/home' },
     { label: '2K/4K textures · Solar System Scope (CC BY 4.0), resized and re-encoded', href: 'https://www.solarsystemscope.com/textures/' },
   ] as const;
@@ -760,7 +761,7 @@ export default function Panels(props: PanelProps) {
         <InfoPanel
           sectionTitle="Comet"
           title={selComet.name}
-          subtitle={`${selComet.designation} · ${selComet.type === 'P' ? 'Periodic' : 'Long-period'} comet`}
+          subtitle={`${selComet.designation} · ${isPeriodicComet(selComet) ? 'Periodic' : 'Long-period'} comet`}
           description=""
           accent={accent} accentRgb={accentRgb} mobile={mobile}
           onClose={() => setSelComet(null)} closeLabel="Close comet info"
@@ -792,7 +793,7 @@ export default function Panels(props: PanelProps) {
             <Stat label="Radiant Dec" val={`${selMeteor.dec.toFixed(1)}°`} />
             <Stat label="Velocity" val={`${selMeteor.vg.toFixed(1)} km/s`} />
             <Stat label="Peak (sol. long.)" val={`${selMeteor.solarLonPeak.toFixed(1)}°`} />
-            <Stat label="Active window" val={`${selMeteor.solarLonStart.toFixed(1)}–${selMeteor.solarLonEnd.toFixed(1)}°`} />
+            <Stat label={selMeteor.windowEstimated ? 'Active window (est.)' : 'Active window'} val={`${selMeteor.solarLonStart.toFixed(1)}–${selMeteor.solarLonEnd.toFixed(1)}°`} />
             <Stat label="Parent body" val={selMeteor.parent || 'unknown'} />
           </div>
         </InfoPanel>
@@ -838,8 +839,8 @@ export default function Panels(props: PanelProps) {
           stats={selectedMoon ? moonStats : selSun ? [
             { label: 'Type', value: 'G2V' },
             { label: 'Radius', value: '695,700 km' },
-            { label: 'Mass', value: '1.989e30 kg' },
-            { label: 'Surface', value: '5,778 K' },
+            { label: 'Mass', value: '1.988e30 kg' },
+            { label: 'Surface', value: '5,772 K' },
           ] : planetStats}
           accent={accent}
           accentRgb={accentRgb}
@@ -849,7 +850,7 @@ export default function Panels(props: PanelProps) {
         />
       )}
 
-      {showNeo && (neoStatus === 'error' || neoStatus === 'busy') && !cinematic && (
+      {showNeo && neoStatus !== 'loaded' && !cinematic && (
         <div
           role="status"
           style={{
@@ -858,7 +859,7 @@ export default function Panels(props: PanelProps) {
           }}
         >
           <div style={{ color: 'rgba(255,255,255,0.75)', fontSize: 13, fontWeight: 300 }}>
-            {neoStatus === 'busy'
+            {neoStatus === 'loading' ? 'Loading near-Earth objects…' : neoStatus === 'busy'
               ? "NASA's near-Earth object feed is taking too many requests from this network right now. Turn the layer off and on again in a few minutes."
               : 'Near-Earth object feed unavailable. Check your connection, then turn the layer off and on again.'}
           </div>
@@ -909,7 +910,7 @@ export default function Panels(props: PanelProps) {
             )}
             {selNeo.orbit?.loaded && selNeo.orbit.synthetic && (
               <div style={{ gridColumn: '1/-1', color: 'rgba(255,255,255,0.7)', fontSize: 11, fontStyle: 'italic', lineHeight: 1.4 }}>
-                Orbit shown is approximate. The JPL orbit for this object did not load.
+                No orbit shown: the JPL orbit for this object did not load. The dot is at its miss distance from Earth, in an arbitrary direction.
               </div>
             )}
             {selNeo.orbit && !selNeo.orbit.loaded && (

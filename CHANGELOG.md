@@ -32,6 +32,36 @@ All notable changes to Orrery are documented here.
   made Jupiter unreachable at the Outer scale.
 - Rotating the device re-frames the current view for the new shape. A small
   change of height, such as a phone's address bar sliding away, does not.
+- An accuracy pass against JPL Horizons, the IAU and NASA fact sheets, 27
+  December 2026:
+  - Comets on hyperbolic orbits were placed with an angle in degrees where
+    radians were needed, which put six of them in the wrong part of the sky.
+  - Moons orbit in their real direction. All 30 used to run clockwise seen
+    from the north; nineteen now run the other way, and the five large moons
+    of Uranus, Triton and Pluto's five stay clockwise. Earth's Moon starts
+    from its real longitude.
+  - Ceres and Eris use their J2000 orbital elements.
+  - Every asterism corner sits on the star it names, and the count is 18.
+  - Saturn's rings tilt toward Saturn's real pole. They had the right amount
+    of tilt in the wrong direction.
+  - Near-Earth objects are drawn near Earth, and one whose orbit cannot be
+    fetched no longer gets an invented orbit line. The dots stay small on
+    screen, so none looks like a moon beside Earth.
+  - The Moon's phase name is centred on its phase.
+  - The five spacecraft are at their mid-2026 distances and directions.
+  - Moon counts: Jupiter 115, Saturn 293, Uranus 29.
+  - Fifty meteor showers had an invented window of five degrees either side
+    of the peak. They now use the windows published in the IAU list, the
+    Draconids' window is marked as an estimate, and the Sun's longitude is
+    measured from the J2000 equinox as the list is.
+  - The clock catches up after the tab has been hidden.
+  - An empty or slow near-Earth object feed no longer leaves the layer stuck,
+    and a solar wind reading more than an hour old is not shown as live.
+  - The button on a stalled loading screen reloads the page.
+  - Three periodic comets are no longer called long-period.
+  - The Sun card gives 5,772 K and 1.988e30 kg; Apus is best in northern
+    summer; Julian dates before 1582 round-trip.
+  - The README, About box and Android listing say only what the app does.
 
 ### Changed
 

@@ -36,7 +36,7 @@ export const CONSTELLATION_NAMES: Record<string, string> = {
 export const MYTHOLOGY: Record<string, ConstellationInfo> = {
   And: { origin: 'Greek', myth: 'Princess Andromeda, chained to a rock as sacrifice to Cetus, rescued by Perseus.', season: 'Autumn', objects: ['M31 Andromeda Galaxy'] },
   Ant: { origin: 'Lacaille 1756', myth: 'The Air Pump, honoring Robert Boyle\'s vacuum pump.', season: 'Spring', objects: [] },
-  Aps: { origin: 'Keyser & de Houtman 1598', myth: 'The Bird of Paradise, from Dutch navigators\' southern sky charts.', season: 'Winter (S)', objects: [] },
+  Aps: { origin: 'Keyser & de Houtman 1598', myth: 'The Bird of Paradise, from Dutch navigators\' southern sky charts.', season: 'Summer (S)', objects: [] },
   Aqr: { origin: 'Babylonian', myth: 'The Water Bearer, associated with Ganymede who served nectar to the gods.', season: 'Autumn', objects: ['M2', 'M72', 'Helix Nebula'] },
   Aql: { origin: 'Greek', myth: 'The Eagle of Zeus that carried Ganymede to Olympus. Altair marks its eye.', season: 'Summer', objects: [] },
   Ara: { origin: 'Greek', myth: 'The Altar where the Olympian gods swore allegiance before battling the Titans.', season: 'Summer (S)', objects: [] },

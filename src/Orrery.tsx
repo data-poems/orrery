@@ -32,7 +32,7 @@ import BottomCluster from './ui/BottomCluster';
 import LoadingScreen from './ui/LoadingScreen';
 import OrreryDiagOverlay from './ui/OrreryDiagOverlay';
 import { useDuoLayout } from './lib/duoFold';
-import { neoFeedUrlForDay } from './lib/neoFeed';
+import { hasNeoList, LIVE_TIMEOUT_MS, neoFeedUrlForDay, timeoutSignal } from './lib/neoFeed';
 import { OBSERVATORY_MODE } from './lib/mode';
 import ObservatoryTour from './ui/ObservatoryTour';
 import { OBSERVATORY_TOUR_GLIDE_MS } from './lib/observatoryTour';
@@ -45,7 +45,7 @@ import { createReviewPromptCoordinator } from './lib/reviewPrompt';
 import { useImmersiveVrSupported } from './lib/xr';
 import { tourRandom, recordTourTarget } from './lib/tourRandom';
 import { useAmbientTourClock } from './lib/useAmbientTourClock';
-import { simClockTickMs } from './lib/simClock';
+import { createElapsedTimer, simClockTickMs } from './lib/simClock';
 import type { XRStore } from './scene/XRProvider';
 // @react-three/xr lives only in this lazily-loaded module, mounted only when a
 // headset is detected — so non-XR users never download the XR runtime.
@@ -180,6 +180,10 @@ function writeNeoCache(cacheKey: string, list: NEO[]): void {
   }
 }
 
+/**
+ * Marks an object whose JPL orbit did not load. The scene draws neither a
+ * position nor a line from these placeholder elements (see lib/neoPlace).
+ */
 function fallbackOrbitForNeo(neo: NEO): NeoOrbit {
   return {
     a: 1.0 + neo.missAU * 0.5,
@@ -456,7 +460,7 @@ function OrreryInner() {
     fetch('https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json')
       .then(r => r.json())
       .then((data: unknown) => {
-        const speed = parseSolarWindSpeed(data);
+        const speed = parseSolarWindSpeed(data, Date.now());
         if (speed) setSolarWind(speed);
       })
       .catch(() => {});
@@ -665,13 +669,16 @@ function OrreryInner() {
   // Sim clock tick, skipped while the tab is hidden. A 16 ms tick at real-time
   // speed re-rendered the whole app, including every label's own React root,
   // about 60 times a second without changing anything on screen; see
-  // simClockTickMs for the cadence.
+  // simClockTickMs for the cadence. Each tick adds the time that really
+  // passed, so the first tick after the tab returns catches the clock up.
   useEffect(() => {
     if (!playing) return;
     const tickMs = simClockTickMs(speed);
+    const elapsed = createElapsedTimer();
     const id = setInterval(() => {
       if (tabHiddenRef.current) return;
-      setSimTime(p => new Date(p.getTime() + speed * tickMs));
+      const ms = elapsed();
+      setSimTime(p => new Date(p.getTime() + speed * ms));
     }, tickMs);
     return () => clearInterval(id);
   }, [playing, speed]);
@@ -690,7 +697,7 @@ function OrreryInner() {
     let settled = false;
     let rateLimited = false;
 
-    fetch(neoFeedUrlForDay(day))
+    fetch(neoFeedUrlForDay(day), { signal: timeoutSignal(LIVE_TIMEOUT_MS) })
       .then(r => {
         rateLimited = r.status === 429;
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -698,8 +705,9 @@ function OrreryInner() {
       })
       .then((data: NeoFeedResponse) => {
         if (cancelled) return;
+        if (!hasNeoList(data)) throw new Error('no object list in the reply');
         const list: NEO[] = [];
-        Object.values(data.near_earth_objects ?? {}).forEach((arr) => {
+        Object.values(data.near_earth_objects).forEach((arr) => {
           arr.forEach((n) => {
             const ca = n.close_approach_data?.[0];
             if (!ca) return;
@@ -1023,7 +1031,7 @@ function OrreryInner() {
         return;
       case 'spacecraft': {
         const craft = SPACECRAFT[target.craftIdx];
-        // Spacecraft live at their true heliocentric distance (tens to ~165 AU);
+        // Spacecraft live at their true heliocentric distance (tens to ~171 AU);
         // fly to a static point just off the marker. Their layer must be on or the
         // starburst won't render where the camera lands.
         const pos = heliocentricXYZ(craft.ra, craft.dec, craft.distAU);
@@ -1335,6 +1343,9 @@ function OrreryInner() {
   const atInnermost = zoomRung === 0;
   const atOutermost = zoomRung === ZOOM_LADDER.length - 1;
 
+  // Used when the WebGL context is lost: the canvas remounts and its layers
+  // load again. It is no use as a retry on the loading screen, because a layer
+  // that is still mounted never fetches a second time.
   const reloadLoadingTasks = useCallback(() => {
     setLoadingTasks({
       stars: false,
@@ -1556,7 +1567,6 @@ function OrreryInner() {
         ready={sceneReady}
         progress={loadingProgress}
         loadingTasks={loadingTasks}
-        onReload={reloadLoadingTasks}
       />
 
       <Panels

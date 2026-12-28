@@ -10,8 +10,8 @@ import { buildTextureUrls } from '../data/planets';
 import { useIsMobile } from '../ui/styles';
 import { BODY_SYMBOLS } from '../data/body-symbols';
 import type { PlanetDef } from '../lib/kepler';
-import { planetXYZ, orbitPath, orbitPathEpoch, moonOrbitPath } from '../lib/kepler';
-import type { MoonDef } from '../data/moons';
+import { planetXYZ, orbitPath, orbitPathEpoch, moonOrbitPath, ringQuaternion } from '../lib/kepler';
+import { moonPositionAt, type MoonDef } from '../data/moons';
 import {
   PICK_BODY, PICK_PARENT, PICK_RADIUS, PICK_RANK, PICK_SELECT,
   RANK_DWARF, RANK_MOON, RANK_PLANET, RANK_SUN,
@@ -258,6 +258,9 @@ const ringFragmentShader = `
   }
 `;
 
+// IAU pole of Saturn at J2000: RA 40.589°, Dec 83.537° (Archinal et al. 2018).
+const SATURN_RING_QUATERNION = ringQuaternion(40.589, 83.537);
+
 function SaturnRings({ radius }: { radius: number }) {
   const inner = radius * 1.2;
   const outer = radius * 2.6;
@@ -274,7 +277,7 @@ function SaturnRings({ radius }: { radius: number }) {
   }), [inner, outer]);
 
   return (
-    <mesh rotation={[Math.PI / 2 + 0.47, 0, 0]} material={material}>
+    <mesh quaternion={SATURN_RING_QUATERNION} material={material}>
       <ringGeometry args={[inner, outer, 128]} />
     </mesh>
   );
@@ -422,8 +425,6 @@ export function Satellite({ moon, parentName, parentPos, jd, selected, onSelect,
   hovered?: boolean; onHover?: (h: boolean) => void;
 }) {
   const ref = useRef<THREE.Mesh>(null);
-  const angle = ((jd - 2451545) / moon.period) * Math.PI * 2;
-  const inc = (moon.i || 0) * (Math.PI / 180);
 
   const isEarthMoon = moon.name === 'Moon' && moon.parent === 2;
   // Titan's surface is hidden under haze: a smooth ball is the true picture.
@@ -433,11 +434,7 @@ export function Satellite({ moon, parentName, parentPos, jd, selected, onSelect,
   const TEX = useTextures();
   const tex = useLoader(THREE.TextureLoader, isEarthMoon ? TEX.moon : TEX.mercury);
 
-  const pos: [number, number, number] = [
-    parentPos[0] + moon.a * Math.cos(angle),
-    parentPos[1] + moon.a * Math.sin(inc) * Math.sin(angle),
-    parentPos[2] + moon.a * Math.sin(angle) * Math.cos(inc),
-  ];
+  const pos = moonPositionAt(moon, parentPos, jd);
   const labelScale = moonLabelScale(moon.radius);
   const labelDistanceFactor = THREE.MathUtils.lerp(0.7, 1.5, labelScale / 1.05);
   const labelFontSize = THREE.MathUtils.lerp(3.4, 8.2, labelScale / 1.05);

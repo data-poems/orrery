@@ -71,30 +71,13 @@ export function julianDate(date: Date): number {
 }
 
 /**
- * Astronomical Julian Date → UTC Date (Fliegel/Richards). Expects a true
- * astronomical JD (noon-based, e.g. catalog `tp_jd` / `epoch_jd` values), so a
- * perihelion time converts to its real calendar date.
+ * Astronomical Julian Date → UTC Date. Expects a true astronomical JD
+ * (noon-based, e.g. catalog `tp_jd` / `epoch_jd` values), so a perihelion time
+ * converts to its real calendar date. Gregorian throughout, like julianDate,
+ * so the two stay inverses in any year. JD 2440587.5 is 1970-01-01 00:00 UTC.
  */
 export function jdToDate(jd: number): Date {
-  const J = jd + 0.5;
-  const Z = Math.floor(J);
-  const F = J - Z;
-  let A = Z;
-  if (Z >= 2299161) {
-    const alpha = Math.floor((Z - 1867216.25) / 36524.25);
-    A = Z + 1 + alpha - Math.floor(alpha / 4);
-  }
-  const B = A + 1524;
-  const C = Math.floor((B - 122.1) / 365.25);
-  const D = Math.floor(365.25 * C);
-  const E = Math.floor((B - D) / 30.6001);
-  const dayF = B - D - Math.floor(30.6001 * E) + F;
-  const day = Math.floor(dayF);
-  const month = E < 14 ? E - 1 : E - 13;
-  const year = month > 2 ? C - 4716 : C - 4715;
-  const frac = dayF - day;
-  const ms = Math.round(frac * 86400000);
-  return new Date(Date.UTC(year, month - 1, day) + ms);
+  return new Date(Math.round((jd - 2440587.5) * 86400000));
 }
 
 // ─── Kepler's equation (Newton-Raphson) ─────────────────────────────────────────
@@ -153,7 +136,7 @@ export function moonOrbitPath(a: number, incDeg = 0, n = 64): THREE.Vector3[] {
     pts.push(new THREE.Vector3(
       a * Math.cos(theta),
       a * Math.sin(inc) * Math.sin(theta),
-      a * Math.sin(theta) * Math.cos(inc),
+      -a * Math.sin(theta) * Math.cos(inc),
     ));
   }
   return pts;
@@ -265,7 +248,7 @@ export function cometXYZ(
     // Hyperbolic
     const a = q / (e - 1); // a is negative for hyperbolic, but q/(e-1) is positive
     const n_hyp = 0.9856076686 / Math.sqrt(a * a * a); // mean motion
-    const M = n_hyp * dt;
+    const M = n_hyp * DEG * dt; // radians, as the hyperbolic equation needs
     // Solve hyperbolic Kepler: M = e*sinh(H) - H
     let H = M;
     for (let i = 0; i < 30; i++) {
@@ -318,8 +301,10 @@ export function cometOrbitPath(
 // ─── Solar longitude (for meteor shower timing) ──────────────────────────────
 
 /**
- * Compute the Sun's ecliptic longitude for a given Julian Date.
- * Simplified formula accurate to ~0.01° (sufficient for meteor shower timing).
+ * Compute the Sun's ecliptic longitude for a given Julian Date, measured from
+ * the J2000 equinox, which is what the IAU shower list uses. The series gives
+ * the longitude from the equinox of the date; the last two terms take the
+ * precession since J2000 back out. Good to about 0.01°.
  */
 export function solarLongitude(jd: number): number {
   const T = (jd - 2451545.0) / 36525; // centuries from J2000
@@ -331,7 +316,7 @@ export function solarLongitude(jd: number): number {
   const C = (1.914602 - 0.004817 * T) * Math.sin(Mrad)
           + 0.019993 * Math.sin(2 * Mrad)
           + 0.000289 * Math.sin(3 * Mrad);
-  return norm(L0 + C);
+  return norm(L0 + C - 1.396971 * T - 0.0003086 * T * T);
 }
 
 // ─── Celestial coordinates (RA/Dec → Three.js) ──────────────────────────────
@@ -366,6 +351,16 @@ export function raDecTo3D(raDeg: number, decDeg: number, r: number, applyTilt = 
   ];
 }
 
+/**
+ * Rotation that turns a flat ring (three.js ringGeometry, normal along +z)
+ * square to a planet's pole, given the pole's J2000 right ascension and
+ * declination in degrees.
+ */
+export function ringQuaternion(poleRaDeg: number, poleDecDeg: number): THREE.Quaternion {
+  const pole = new THREE.Vector3(...raDecTo3D(poleRaDeg, poleDecDeg, 1));
+  return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), pole);
+}
+
 // ─── Moon phase ─────────────────────────────────────────────────────────────────
 
 export function moonPhase(jd: number) {
@@ -373,6 +368,6 @@ export function moonPhase(jd: number) {
   const p = ((days % syn) + syn) % syn / syn;
   const ill = Math.round((1 - Math.cos(p * 2 * Math.PI)) / 2 * 100);
   const names = ['New Moon', 'Waxing Crescent', 'First Quarter', 'Waxing Gibbous', 'Full Moon', 'Waning Gibbous', 'Last Quarter', 'Waning Crescent'];
-  const idx = Math.floor(p * 8) % 8;
+  const idx = Math.floor(p * 8 + 0.5) % 8;
   return { name: names[idx], ill };
 }

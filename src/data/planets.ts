@@ -1,8 +1,9 @@
 /*
  * Solar system data — planets, dwarf planets, textures, camera presets
  *
- * Keplerian elements: JPL J2000 epoch (JD 2451545.0 = 2000 Jan 1.5 TDB)
- * with secular rates per Julian century.
+ * Keplerian elements: JPL approximate positions of the planets, valid 1800
+ * to 2050 (J2000 epoch, JD 2451545.0 = 2000 Jan 1.5 TDB), with secular rates
+ * per Julian century.
  *
  * Textures: Solar System Scope (CC BY 4.0)
  */
@@ -48,20 +49,22 @@ const PLANETS: PlanetDef[] = [
   { name: 'Venus', a: 0.72334, e: 0.00678, I: 3.395, L: 181.979, wBar: 131.602, omega: 76.680, aR: 0.0000039, eR: -0.00004, IR: -0.0008, LR: 58517.815, wR: 0.003, oR: -0.278, radius: 0.055, tex: 'venus' as TexKey, color: '#e8c870', period: 224.7, distAU: '0.72', moons: 0, type: 'Terrestrial', surfaceTemp: '465\u00b0C', gravity: '8.87 m/s\u00b2' },
   { name: 'Earth', a: 1.00000, e: 0.01671, I: 0.000, L: 100.465, wBar: 102.938, omega: 0.0, aR: 0.0000056, eR: -0.00004, IR: -0.013, LR: 35999.372, wR: 0.323, oR: 0.0, radius: 0.06, tex: 'earth' as TexKey, color: '#4488cc', period: 365.25, distAU: '1.00', moons: 1, type: 'Terrestrial', surfaceTemp: '-89 to 58\u00b0C', gravity: '9.81 m/s\u00b2' },
   { name: 'Mars', a: 1.52371, e: 0.09339, I: 1.850, L: -4.553, wBar: -23.944, omega: 49.560, aR: 0.0000185, eR: 0.00008, IR: -0.008, LR: 19140.303, wR: 0.444, oR: -0.293, radius: 0.045, tex: 'mars' as TexKey, color: '#cc6644', period: 686.98, distAU: '1.52', moons: 2, type: 'Terrestrial', surfaceTemp: '-143 to 35\u00b0C', gravity: '3.72 m/s\u00b2' },
-  { name: 'Jupiter', a: 5.20289, e: 0.04839, I: 1.304, L: 34.396, wBar: 14.728, omega: 100.474, aR: -0.0001161, eR: -0.00013, IR: -0.002, LR: 3034.746, wR: 0.213, oR: 0.205, radius: 0.16, tex: 'jupiter' as TexKey, color: '#cc9966', period: 4332.59, distAU: '5.20', moons: 95, type: 'Gas Giant', surfaceTemp: '-110\u00b0C (cloud tops)', gravity: '24.79 m/s\u00b2' },
-  { name: 'Saturn', a: 9.53668, e: 0.05386, I: 2.486, L: 49.954, wBar: 92.599, omega: 113.662, aR: -0.0012506, eR: -0.00051, IR: 0.002, LR: 1222.494, wR: -0.419, oR: -0.289, radius: 0.13, tex: 'saturn' as TexKey, color: '#ddbb77', period: 10759.22, hasRings: true, distAU: '9.54', moons: 146, type: 'Gas Giant', surfaceTemp: '-178\u00b0C (cloud tops)', gravity: '10.44 m/s\u00b2' },
-  { name: 'Uranus', a: 19.18916, e: 0.04726, I: 0.773, L: 313.238, wBar: 170.954, omega: 74.017, aR: -0.0019618, eR: -0.00004, IR: -0.002, LR: 428.482, wR: 0.408, oR: 0.042, radius: 0.09, tex: 'uranus' as TexKey, color: '#88cccc', period: 30688.5, distAU: '19.19', moons: 28, type: 'Ice Giant', surfaceTemp: '-224\u00b0C', gravity: '8.87 m/s\u00b2' },
+  { name: 'Jupiter', a: 5.20289, e: 0.04839, I: 1.304, L: 34.396, wBar: 14.728, omega: 100.474, aR: -0.0001161, eR: -0.00013, IR: -0.002, LR: 3034.746, wR: 0.213, oR: 0.205, radius: 0.16, tex: 'jupiter' as TexKey, color: '#cc9966', period: 4332.59, distAU: '5.20', moons: 115, type: 'Gas Giant', surfaceTemp: '-110\u00b0C (cloud tops)', gravity: '24.79 m/s\u00b2' },
+  { name: 'Saturn', a: 9.53668, e: 0.05386, I: 2.486, L: 49.954, wBar: 92.599, omega: 113.662, aR: -0.0012506, eR: -0.00051, IR: 0.002, LR: 1222.494, wR: -0.419, oR: -0.289, radius: 0.13, tex: 'saturn' as TexKey, color: '#ddbb77', period: 10759.22, hasRings: true, distAU: '9.54', moons: 293, type: 'Gas Giant', surfaceTemp: '-178\u00b0C (cloud tops)', gravity: '10.44 m/s\u00b2' },
+  { name: 'Uranus', a: 19.18916, e: 0.04726, I: 0.773, L: 313.238, wBar: 170.954, omega: 74.017, aR: -0.0019618, eR: -0.00004, IR: -0.002, LR: 428.482, wR: 0.408, oR: 0.042, radius: 0.09, tex: 'uranus' as TexKey, color: '#88cccc', period: 30688.5, distAU: '19.19', moons: 29, type: 'Ice Giant', surfaceTemp: '-224\u00b0C', gravity: '8.87 m/s\u00b2' },
   { name: 'Neptune', a: 30.06992, e: 0.00859, I: 1.770, L: -55.120, wBar: 44.965, omega: 131.784, aR: 0.0002629, eR: 0.00005, IR: 0.0004, LR: 218.459, wR: -0.322, oR: -0.005, radius: 0.085, tex: 'neptune' as TexKey, color: '#5577cc', period: 60182.0, distAU: '30.07', moons: 16, type: 'Ice Giant', surfaceTemp: '-218\u00b0C', gravity: '11.15 m/s\u00b2' },
 ];
 
 // ─── Dwarf planets (JPL Horizons, J2000 epoch) ─────────────────────────────────
 // Secular rates set to zero (not published for minor bodies).
-// LR derived from Kepler's third law: LR = 36000 / a^1.5 deg/century.
+// Ceres and Eris: osculating elements from Horizons for 2000-01-01 12:00 TDB,
+// with L = node + argument of perihelion + mean anomaly and LR = mean motion
+// in degrees per day x 36525.
 
 const DWARF_PLANETS: PlanetDef[] = [
   {
-    name: 'Ceres', a: 2.7658, e: 0.0756, I: 10.594, L: 230.20, wBar: 152.83, omega: 80.31,
-    aR: 0, eR: 0, IR: 0, LR: 7829.5, wR: 0, oR: 0,
+    name: 'Ceres', a: 2.7665, e: 0.07838, I: 10.583, L: 160.594, wBar: 154.417, omega: 80.494,
+    aR: 0, eR: 0, IR: 0, LR: 7823.47, wR: 0, oR: 0,
     radius: 0.015, tex: 'mercury' as TexKey, color: '#a0a0a0', period: 1681,
     isDwarf: true,
     distAU: '2.77', moons: 0, type: 'Dwarf Planet', surfaceTemp: '-106\u00b0C', gravity: '0.28 m/s\u00b2',
@@ -74,8 +77,8 @@ const DWARF_PLANETS: PlanetDef[] = [
     distAU: '39.48', moons: 5, type: 'Dwarf Planet', surfaceTemp: '-230\u00b0C', gravity: '0.62 m/s\u00b2',
   },
   {
-    name: 'Eris', a: 67.864, e: 0.4361, I: 44.04, L: 204.16, wBar: 187.52, omega: 35.88,
-    aR: 0, eR: 0, IR: 0, LR: 64.39, wR: 0, oR: 0,
+    name: 'Eris', a: 68.140, e: 0.43251, I: 43.741, L: 21.264, wBar: 186.974, omega: 36.129,
+    aR: 0, eR: 0, IR: 0, LR: 64.002, wR: 0, oR: 0,
     radius: 0.02, tex: 'mercury' as TexKey, color: '#e0ddd5', period: 203830,
     isDwarf: true,
     distAU: '67.67', moons: 1, type: 'Dwarf Planet', surfaceTemp: '-243\u00b0C', gravity: '0.82 m/s\u00b2',

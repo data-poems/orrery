@@ -3,10 +3,12 @@
  */
 
 import { useRef, useEffect, useMemo, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
 import * as THREE from 'three';
 import type { NEO } from '../lib/kepler';
-import { DEG, asteroidOrbitPath, neoXYZ } from '../lib/kepler';
+import { asteroidOrbitPath, neoXYZ } from '../lib/kepler';
+import { neoDotScale, neoFallbackPosition } from '../lib/neoPlace';
 
 // ─── Real Asteroid Belt (from prebaked data) ────────────────────────────────────
 
@@ -84,23 +86,27 @@ export function NeoDot({ neo, selected, onSelect, jd }: {
   neo: NEO; selected: boolean; onSelect: () => void; jd: number;
 }) {
   const pos = useMemo((): [number, number, number] => {
-    // Use Keplerian position if orbital elements are loaded
-    if (neo.orbit?.loaded && neo.orbit.epoch) {
+    // Use the Keplerian position when real orbital elements are loaded
+    if (neo.orbit?.loaded && !neo.orbit.synthetic && neo.orbit.epoch) {
       return neoXYZ(neo.orbit.a, neo.orbit.e, neo.orbit.i, neo.orbit.om, neo.orbit.w, neo.orbit.ma, neo.orbit.epoch, jd);
     }
-    // Fallback: approximate placement near Earth based on miss distance
-    const angle = (parseInt(neo.id.slice(-4), 16) % 360) * DEG;
-    const dist = Math.min(neo.missAU * 5, 2.5);
-    const x = (1 + dist) * Math.cos(angle);
-    const z = (1 + dist) * Math.sin(angle);
-    return [x, 0, z];
+    // Otherwise: its miss distance from Earth, in an arbitrary direction
+    return neoFallbackPosition(neo, jd);
   }, [neo, jd]);
 
   const col = neo.hazardous ? '#ff4444' : '#44ff88';
   const r = Math.max(0.006, Math.min(0.022, neo.dMax / 500));
 
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ camera, size }) => {
+    const dot = ref.current;
+    if (!dot) return;
+    const distance = camera.position.distanceTo(dot.position);
+    dot.scale.setScalar(neoDotScale(r, distance, (camera as THREE.PerspectiveCamera).fov, size.height));
+  });
+
   return (
-    <group position={pos}>
+    <group ref={ref} position={pos}>
       <mesh onClick={e => { e.stopPropagation(); onSelect(); }}>
         <sphereGeometry args={[r, 24, 24]} />
         <meshBasicMaterial color={col} toneMapped={false} />
@@ -119,7 +125,8 @@ export function NeoDot({ neo, selected, onSelect, jd }: {
 
 export function AsteroidOrbitLine({ neo }: { neo: NEO }) {
   const pts = useMemo(() => {
-    if (!neo.orbit?.loaded) return null;
+    // A placeholder orbit is not drawn: its shape would be made up.
+    if (!neo.orbit?.loaded || neo.orbit.synthetic) return null;
     return asteroidOrbitPath(neo.orbit.a, neo.orbit.e, neo.orbit.i, neo.orbit.om, neo.orbit.w);
   }, [neo.orbit]);
 

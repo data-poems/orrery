@@ -155,12 +155,13 @@ function AboutDialog({ open, onClose, accent, accentRgb }: {
 
   const catalogSources = [
     { label: '41,487 stars, 5,019 on small screens · HYG Database', href: 'https://astronexus.com/projects/hyg' },
-    { label: '88 constellations · IAU / d3-celestial', href: 'https://github.com/ofrohn/d3-celestial' },
-    { label: '8 planets + 3 dwarf planets · JPL Horizons', href: 'https://ssd.jpl.nasa.gov/horizons/' },
+    { label: '88 constellations · lines from d3-celestial', href: 'https://github.com/ofrohn/d3-celestial' },
+    { label: '8 planets · JPL approximate positions', href: 'https://ssd.jpl.nasa.gov/planets/approx_pos.html' },
+    { label: '3 dwarf planets · JPL Horizons', href: 'https://ssd.jpl.nasa.gov/horizons/' },
     { label: '30 moons · real periods, simplified orbits', href: 'https://ssd.jpl.nasa.gov/horizons/' },
     { label: '5,000 main-belt asteroids · synthetic Kirkwood model', href: 'https://en.wikipedia.org/wiki/Kirkwood_gap' },
     { label: '95 comets · MPC CometEls.txt', href: 'https://minorplanetcenter.net/iau/Ephemerides/Comets/Soft03Cmt.txt' },
-    { label: '113 meteor showers · IAU Meteor Data Center', href: 'https://www.ta3.sk/IAUC22DB/MDC2007/' },
+    { label: '113 meteor showers · IAU Meteor Data Center', href: 'https://www.ta3.sk/IAUC22DB/MDC2022/' },
     { label: '5 spacecraft · approximate distances for 2026, NASA/JPL', href: 'https://eyes.nasa.gov/apps/solar-system/#/home' },
     { label: '2K/4K textures · Solar System Scope (CC BY 4.0), resized and re-encoded', href: 'https://www.solarsystemscope.com/textures/' },
   ] as const;

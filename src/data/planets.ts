@@ -1,8 +1,9 @@
 /*
  * Solar system data — planets, dwarf planets, textures, camera presets
  *
- * Keplerian elements: JPL J2000 epoch (JD 2451545.0 = 2000 Jan 1.5 TDB)
- * with secular rates per Julian century.
+ * Keplerian elements: JPL approximate positions of the planets, valid 1800
+ * to 2050 (J2000 epoch, JD 2451545.0 = 2000 Jan 1.5 TDB), with secular rates
+ * per Julian century.
  *
  * Textures: Solar System Scope (CC BY 4.0)
  */

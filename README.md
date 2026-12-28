@@ -15,7 +15,7 @@ live data with scaled distances and sizes.
 ## What's in it
 
 - **41,487 stars** from the HYG Database down to magnitude 8, plotted by magnitude and B-V color index; screens 768 px wide or narrower load a 5,019-star naked-eye set instead
-- **88 constellations** with IAU stick figures (d3-celestial)
+- **88 constellations** with stick figures from d3-celestial
 - **8 planets + 3 dwarf planets** from JPL Keplerian elements (J2000, with secular rates for the planets)
 - **30 moons** with real periods and directions on enlarged circular orbits; only Earth's Moon starts from its real place in its orbit
 - **5,000 main-belt asteroids** from a synthetic model with Kirkwood gaps
@@ -46,7 +46,7 @@ live data with scaled distances and sizes.
 - Touch-friendly HUD targets and improved keyboard accessibility for details navigation
 - Real-time simulation clock (Space pauses and resumes)
 - Mobile-first responsive design with touch controls
-- 2K textures on mobile, 4K on desktop
+- 2K textures on mobile, 4K on desktop (Uranus and Neptune are 2K everywhere)
 - Pre-gzipped data files (82% savings)
 
 ## Running locally
@@ -164,11 +164,12 @@ manual steps outside this pipeline.
 
 | Source | What |
 |--------|------|
-| [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Planetary orbital elements |
+| [JPL approximate planet positions](https://ssd.jpl.nasa.gov/planets/approx_pos.html) | Planetary orbital elements (valid 1800 to 2050) |
+| [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/) | Dwarf planet orbital elements |
 | [HYG Database](https://astronexus.com/projects/hyg) | Star catalog (41K stars) |
-| [d3-celestial](https://github.com/ofrohn/d3-celestial) | Constellation lines, Milky Way outline |
+| [d3-celestial](https://github.com/ofrohn/d3-celestial) | Constellation lines |
 | [Minor Planet Center](https://minorplanetcenter.net/data) | Comets |
-| [IAU MDC](https://www.ta3.sk/IAUC22DB/MDC2007/) | Meteor showers |
+| [IAU MDC](https://www.ta3.sk/IAUC22DB/MDC2022/) | Meteor showers |
 | [Solar System Scope](https://www.solarsystemscope.com/textures/) | Planet textures (CC BY 4.0) |
 | [NASA NeoWs](https://api.nasa.gov/) | Live near-Earth objects |
 | [JPL SBDB](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) | Asteroid orbital elements |

@@ -17,7 +17,7 @@ export const OBSERVATORY_TOUR_STOPS: ObservatoryTourStop[] = [
   { id: 'Ori', title: 'Orion', line: 'the hunter and his belt' },
   { id: 'UMa', title: 'Ursa Major', line: 'the Great Bear holds the Big Dipper' },
   { id: 'Cru', title: 'Crux', line: 'the Southern Cross' },
-  { id: null, title: 'Drag to turn the sky', line: 'tap a name for its story' },
+  { id: null, title: 'Drag to turn the sky', line: 'tap a name for its best season' },
 ];
 
 export const OBSERVATORY_TOUR_LEAD_MS = 3200;

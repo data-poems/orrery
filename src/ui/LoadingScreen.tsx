@@ -2,7 +2,8 @@
  * Loading overlay — visible until 3D scene is ready.
  * Film title card aesthetic: sparse, cinematic, minimal.
  *
- * Watchdog: if loading stalls >15s, offer retry (up to 2) then full reload.
+ * Watchdog: if loading stalls >15s, offer a full page reload. The data layers
+ * fetch once per mount, so nothing short of a reload asks for a file again.
  */
 
 import { useState, useEffect } from 'react';
@@ -22,22 +23,18 @@ const ORRERY_STATS = [
 ];
 
 const WATCHDOG_MS = 15000;
-const MAX_RETRIES = 2;
 
 export default function LoadingScreen({
   ready,
   progress = 0,
   loadingTasks,
-  onReload,
 }: {
   ready: boolean;
   progress?: number;
   loadingTasks?: Record<string, boolean>;
-  onReload?: () => void;
 }) {
   const [visible, setVisible] = useState(true);
   const [stuck, setStuck] = useState(false);
-  const [retries, setRetries] = useState(0);
 
   useEffect(() => {
     if (ready) {
@@ -47,7 +44,7 @@ export default function LoadingScreen({
     }
     const t = setTimeout(() => setStuck(true), WATCHDOG_MS);
     return () => clearTimeout(t);
-  }, [ready, retries]);
+  }, [ready]);
 
   if (!visible) return null;
 
@@ -65,15 +62,7 @@ export default function LoadingScreen({
       ? Math.round((taskValues.filter(Boolean).length / taskValues.length) * 100)
       : progress;
 
-  const handleReload = () => {
-    if (retries >= MAX_RETRIES) {
-      window.location.reload();
-      return;
-    }
-    setRetries(r => r + 1);
-    setStuck(false);
-    onReload?.();
-  };
+  const handleReload = () => window.location.reload();
 
   return (
     <div
@@ -163,7 +152,7 @@ export default function LoadingScreen({
               minHeight: 48,
             }}
           >
-            {retries >= MAX_RETRIES ? 'Reload page' : 'Reload if this stalls'}
+            Reload page
           </button>
         </div>
       )}

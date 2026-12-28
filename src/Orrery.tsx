@@ -1338,6 +1338,9 @@ function OrreryInner() {
   const atInnermost = zoomRung === 0;
   const atOutermost = zoomRung === ZOOM_LADDER.length - 1;
 
+  // Used when the WebGL context is lost: the canvas remounts and its layers
+  // load again. It is no use as a retry on the loading screen, because a layer
+  // that is still mounted never fetches a second time.
   const reloadLoadingTasks = useCallback(() => {
     setLoadingTasks({
       stars: false,
@@ -1559,7 +1562,6 @@ function OrreryInner() {
         ready={sceneReady}
         progress={loadingProgress}
         loadingTasks={loadingTasks}
-        onReload={reloadLoadingTasks}
       />
 
       <Panels

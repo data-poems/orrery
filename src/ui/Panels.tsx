@@ -909,7 +909,7 @@ export default function Panels(props: PanelProps) {
             )}
             {selNeo.orbit?.loaded && selNeo.orbit.synthetic && (
               <div style={{ gridColumn: '1/-1', color: 'rgba(255,255,255,0.7)', fontSize: 11, fontStyle: 'italic', lineHeight: 1.4 }}>
-                Orbit shown is approximate. The JPL orbit for this object did not load.
+                No orbit shown: the JPL orbit for this object did not load. The dot is at its miss distance from Earth, in an arbitrary direction.
               </div>
             )}
             {selNeo.orbit && !selNeo.orbit.loaded && (

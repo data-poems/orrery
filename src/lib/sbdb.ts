@@ -4,8 +4,8 @@
  * The API sends no CORS headers, so a web view (or a browser) cannot read the
  * answer with fetch(). Inside the installed iOS and Android apps the request
  * goes through Capacitor's native HTTP client instead, which is not subject to
- * CORS. On the website the lookup still fails and the caller falls back to an
- * approximate orbit.
+ * CORS. On the website the lookup still fails, and the object is shown at its
+ * miss distance from Earth with no orbit line.
  */
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import type { NEO } from './kepler';

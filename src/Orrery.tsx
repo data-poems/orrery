@@ -180,6 +180,10 @@ function writeNeoCache(cacheKey: string, list: NEO[]): void {
   }
 }
 
+/**
+ * Marks an object whose JPL orbit did not load. The scene draws neither a
+ * position nor a line from these placeholder elements (see lib/neoPlace).
+ */
 function fallbackOrbitForNeo(neo: NEO): NeoOrbit {
   return {
     a: 1.0 + neo.missAU * 0.5,

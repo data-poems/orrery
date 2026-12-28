@@ -27,7 +27,7 @@ live data with scaled distances and sizes.
 ### Live data
 
 - **Near-Earth objects** updated daily from NASA NeoWs
-- **Asteroid orbits on demand** from JPL Small-Body Database
+- **Asteroid orbits on demand** from JPL Small-Body Database, in the iOS and Android apps (JPL's service does not accept requests from a web page, so the website shows each object at its miss distance from Earth instead)
 - **Solar wind speed** from NOAA Space Weather Prediction Center
 
 ### Features

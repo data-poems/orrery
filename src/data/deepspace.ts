@@ -19,10 +19,10 @@ export const OORT_CLOUD = {
 
 export interface Spacecraft {
   name: string;
-  distAU: number;         // current heliocentric distance (~2026)
-  ra: number;             // direction in degrees (J2000)
+  distAU: number;         // heliocentric distance on 2026-07-02 (JPL Horizons)
+  ra: number;             // heliocentric direction in degrees (J2000), same date
   dec: number;
-  speedAUyr: number;      // AU per year
+  speedAUyr: number;      // heliocentric speed, AU per year, same date
   launchYear: number;
   status: 'active' | 'dead';
 }
@@ -30,41 +30,41 @@ export interface Spacecraft {
 export const SPACECRAFT: Spacecraft[] = [
   {
     name: 'Voyager 1',
-    distAU: 165,
-    ra: 255, dec: 12,
+    distAU: 171,
+    ra: 259, dec: 12,
     speedAUyr: 3.57,
     launchYear: 1977,
     status: 'active',
   },
   {
     name: 'Voyager 2',
-    distAU: 139,
-    ra: 296, dec: -57,
-    speedAUyr: 3.25,
+    distAU: 143,
+    ra: 303, dec: -60,
+    speedAUyr: 3.22,
     launchYear: 1977,
     status: 'active',
   },
   {
     name: 'Pioneer 10',
-    distAU: 137,
-    ra: 84, dec: 26,
-    speedAUyr: 2.54,
+    distAU: 141,
+    ra: 79, dec: 26,
+    speedAUyr: 2.50,
     launchYear: 1972,
     status: 'dead',
   },
   {
     name: 'Pioneer 11',
-    distAU: 111,
-    ra: 283, dec: -10,
-    speedAUyr: 2.42,
+    distAU: 117,
+    ra: 284, dec: -9,
+    speedAUyr: 2.35,
     launchYear: 1973,
     status: 'dead',
   },
   {
     name: 'New Horizons',
-    distAU: 63,
-    ra: 293, dec: -20,
-    speedAUyr: 2.83,
+    distAU: 65,
+    ra: 290, dec: -20,
+    speedAUyr: 2.86,
     launchYear: 2006,
     status: 'active',
   },

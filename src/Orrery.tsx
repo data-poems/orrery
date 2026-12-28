@@ -1023,7 +1023,7 @@ function OrreryInner() {
         return;
       case 'spacecraft': {
         const craft = SPACECRAFT[target.craftIdx];
-        // Spacecraft live at their true heliocentric distance (tens to ~165 AU);
+        // Spacecraft live at their true heliocentric distance (tens to ~171 AU);
         // fly to a static point just off the marker. Their layer must be on or the
         // starburst won't render where the camera lands.
         const pos = heliocentricXYZ(craft.ra, craft.dec, craft.distAU);

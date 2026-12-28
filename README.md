@@ -21,7 +21,7 @@ live data with scaled distances and sizes.
 - **5,000 main-belt asteroids** from a synthetic model with Kirkwood gaps
 - **95 comets** from the Minor Planet Center
 - **113 meteor shower radiants** from the IAU Meteor Data Center
-- **5 interstellar spacecraft** (Voyager 1 at 165 AU, Voyager 2 at 139 AU, New Horizons, Pioneer 10/11)
+- **5 interstellar spacecraft** at their mid-2026 distances (Voyager 1 at 171 AU, Voyager 2 at 143 AU, New Horizons, Pioneer 10/11)
 - **Oort Cloud** particle shell (2,000-50,000 AU)
 
 ### Live data

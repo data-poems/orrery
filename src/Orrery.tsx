@@ -32,7 +32,7 @@ import BottomCluster from './ui/BottomCluster';
 import LoadingScreen from './ui/LoadingScreen';
 import OrreryDiagOverlay from './ui/OrreryDiagOverlay';
 import { useDuoLayout } from './lib/duoFold';
-import { neoFeedUrlForDay } from './lib/neoFeed';
+import { hasNeoList, LIVE_TIMEOUT_MS, neoFeedUrlForDay, timeoutSignal } from './lib/neoFeed';
 import { OBSERVATORY_MODE } from './lib/mode';
 import ObservatoryTour from './ui/ObservatoryTour';
 import { OBSERVATORY_TOUR_GLIDE_MS } from './lib/observatoryTour';
@@ -693,7 +693,7 @@ function OrreryInner() {
     let settled = false;
     let rateLimited = false;
 
-    fetch(neoFeedUrlForDay(day))
+    fetch(neoFeedUrlForDay(day), { signal: timeoutSignal(LIVE_TIMEOUT_MS) })
       .then(r => {
         rateLimited = r.status === 429;
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -701,8 +701,9 @@ function OrreryInner() {
       })
       .then((data: NeoFeedResponse) => {
         if (cancelled) return;
+        if (!hasNeoList(data)) throw new Error('no object list in the reply');
         const list: NEO[] = [];
-        Object.values(data.near_earth_objects ?? {}).forEach((arr) => {
+        Object.values(data.near_earth_objects).forEach((arr) => {
           arr.forEach((n) => {
             const ca = n.close_approach_data?.[0];
             if (!ca) return;

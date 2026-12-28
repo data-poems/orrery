@@ -849,7 +849,7 @@ export default function Panels(props: PanelProps) {
         />
       )}
 
-      {showNeo && (neoStatus === 'error' || neoStatus === 'busy') && !cinematic && (
+      {showNeo && neoStatus !== 'loaded' && !cinematic && (
         <div
           role="status"
           style={{
@@ -858,7 +858,7 @@ export default function Panels(props: PanelProps) {
           }}
         >
           <div style={{ color: 'rgba(255,255,255,0.75)', fontSize: 13, fontWeight: 300 }}>
-            {neoStatus === 'busy'
+            {neoStatus === 'loading' ? 'Loading near-Earth objects…' : neoStatus === 'busy'
               ? "NASA's near-Earth object feed is taking too many requests from this network right now. Turn the layer off and on again in a few minutes."
               : 'Near-Earth object feed unavailable. Check your connection, then turn the layer off and on again.'}
           </div>

@@ -75,3 +75,10 @@ it('the Sun card gives the nominal IAU temperature and the current mass', () => 
   expect(html).toContain('5,772 K');      // IAU 2015 Resolution B3; NASA Sun fact sheet
   expect(html).toContain('1.988e30 kg');  // JPL GM of the Sun divided by G
 });
+
+it('says the near-Earth object layer is loading until the feed answers', () => {
+  const loading = renderToStaticMarkup(<Panels {...props} showNeo neoStatus="loading" />);
+  expect(loading).toContain('Loading near-Earth objects');
+  expect(renderToStaticMarkup(<Panels {...props} showNeo neoStatus="loaded" />)).not.toContain('near-Earth object');
+  expect(renderToStaticMarkup(<Panels {...props} neoStatus="loading" />)).not.toContain('Loading near-Earth objects');
+});

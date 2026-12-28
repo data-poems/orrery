@@ -366,6 +366,16 @@ export function raDecTo3D(raDeg: number, decDeg: number, r: number, applyTilt = 
   ];
 }
 
+/**
+ * Rotation that turns a flat ring (three.js ringGeometry, normal along +z)
+ * square to a planet's pole, given the pole's J2000 right ascension and
+ * declination in degrees.
+ */
+export function ringQuaternion(poleRaDeg: number, poleDecDeg: number): THREE.Quaternion {
+  const pole = new THREE.Vector3(...raDecTo3D(poleRaDeg, poleDecDeg, 1));
+  return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), pole);
+}
+
 // ─── Moon phase ─────────────────────────────────────────────────────────────────
 
 export function moonPhase(jd: number) {

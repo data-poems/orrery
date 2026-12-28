@@ -10,7 +10,7 @@ import { buildTextureUrls } from '../data/planets';
 import { useIsMobile } from '../ui/styles';
 import { BODY_SYMBOLS } from '../data/body-symbols';
 import type { PlanetDef } from '../lib/kepler';
-import { planetXYZ, orbitPath, orbitPathEpoch, moonOrbitPath } from '../lib/kepler';
+import { planetXYZ, orbitPath, orbitPathEpoch, moonOrbitPath, ringQuaternion } from '../lib/kepler';
 import { moonPositionAt, type MoonDef } from '../data/moons';
 import {
   PICK_BODY, PICK_PARENT, PICK_RADIUS, PICK_RANK, PICK_SELECT,
@@ -258,6 +258,9 @@ const ringFragmentShader = `
   }
 `;
 
+// IAU pole of Saturn at J2000: RA 40.589°, Dec 83.537° (Archinal et al. 2018).
+const SATURN_RING_QUATERNION = ringQuaternion(40.589, 83.537);
+
 function SaturnRings({ radius }: { radius: number }) {
   const inner = radius * 1.2;
   const outer = radius * 2.6;
@@ -274,7 +277,7 @@ function SaturnRings({ radius }: { radius: number }) {
   }), [inner, outer]);
 
   return (
-    <mesh rotation={[Math.PI / 2 + 0.47, 0, 0]} material={material}>
+    <mesh quaternion={SATURN_RING_QUATERNION} material={material}>
       <ringGeometry args={[inner, outer, 128]} />
     </mesh>
   );

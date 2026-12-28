@@ -1,7 +1,8 @@
 /// <reference types="node" />
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { cometXYZ, jdToDate, julianDate, planetXYZ, raDecTo3D, orbitPath, orbitPathEpoch, moonOrbitPath } from './kepler';
+import * as THREE from 'three';
+import { cometXYZ, ringQuaternion, jdToDate, julianDate, planetXYZ, raDecTo3D, orbitPath, orbitPathEpoch, moonOrbitPath } from './kepler';
 import { heliocentricXYZ, NEARBY_STARS, raDecToSphere } from '../data/deepspace';
 import type { PlanetDef } from './kepler';
 
@@ -130,5 +131,21 @@ describe('comets on hyperbolic orbits', () => {
     expect(c.e).toBeGreaterThan(1.001);
     const r = Math.hypot(...cometXYZ(c.q, c.e, c.i, c.om, c.w, c.tp_jd, 2461401.5));
     expect(Math.abs(r - au)).toBeLessThan(0.1);
+  });
+});
+
+describe("Saturn's rings", () => {
+  // IAU pole of Saturn at J2000 (Archinal et al. 2018).
+  const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(ringQuaternion(40.589, 83.537));
+
+  it('lie square to the pole', () => {
+    const pole = new THREE.Vector3(...raDecTo3D(40.589, 83.537, 1));
+    expect(normal.angleTo(pole)).toBeLessThan(1e-9);
+  });
+
+  it('are tipped 28 degrees from the ecliptic, toward ecliptic longitude 80', () => {
+    // Scene axes are [x, north, -y].
+    expect(Math.acos(normal.y) * 180 / Math.PI).toBeCloseTo(28.05, 1);
+    expect(Math.atan2(-normal.z, normal.x) * 180 / Math.PI).toBeCloseTo(79.5, 0);
   });
 });

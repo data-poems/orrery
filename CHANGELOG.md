@@ -15,27 +15,24 @@ All notable changes to Orrery are documented here.
 - The Explore tile's glyph is a compass. It was a settings gear.
 - The Pale Blue Dot line sits clear of the control bar. On a phone its
   attribution ran into the top of the bar.
-- The six controls at the bottom are one set: each a glyph over a caption, 48
-  pixels square, outlined only while it is on. Zoom out and in had no
-  captions, Hide was a text button in another style, and every tile carried
-  its own border inside the strip's border. The strip is 58 pixels tall, 66
-  before.
+- The controls at the bottom are one set of six, each a glyph over its name in
+  the same face as the rest of the interface, with no strip, outline or fill
+  around them. One that is on takes the accent color and a hairline under its
+  name. Zoom out and in had no names, Hide was a text button in another style,
+  and the names were in the system font. The phone's details button, the
+  buttons on a body's card and the tour's Skip button are plain text too.
 - The scene no longer slides sideways when a body's button takes keyboard
   focus while that body is off screen. The browser scrolled the canvas's
   wrapper to show the button, and the view stayed shifted (by up to most of
   the window's width) until something else was selected.
 - The opening tour starts outside the Oort cloud. It began about 1,650 units
   from the Sun, inside the cloud's inner edge, and was among the planets
-  within two seconds. Now the first frame shows the whole shell from 150,000
-  units out with the Sun a point of light at its centre. The camera drifts in
-  for three seconds, still outside the shell, so the title (Oort Cloud) is up
-  while the whole cloud is in view, then falls through it to the planets and
-  on to Earth: 22 seconds in all, 15 before.
-- The Oort cloud is drawn. Its 5,000 particles were solids under one unit
-  across, a small fraction of a pixel from anywhere the cloud is seen, so the
-  layer showed nothing in the tour or in the Oort and Deep Space views. They
-  are points of a fixed size on screen now, fading out inside 3,000 units so
-  they are never mistaken for stars among the planets.
+  within two seconds. Now it starts 150,000 units out with the Sun a point of
+  light, drifts in for three seconds while the cloud's title comes up, then
+  falls through to the planets and on to Earth: 22 seconds in all, 15 before.
+- The Oort cloud is drawn as two hairline circles, its outer and inner edges,
+  in the style of the planets' orbits. It was 5,000 particles far smaller than
+  a pixel, so it showed nothing. The circles fade out inside 3,000 units.
 - On a narrow screen every overview stands further back, so it shows the same
   width of the system as on a wide one. On a phone the System view stopped at
   Saturn and the Outer view cut off Neptune. The tour does the same, the +/-

@@ -115,7 +115,6 @@ export const CINEMATIC_START_DISTANCE = 150000;
 /** Seconds the flight spends outside the cloud before it dives. */
 export const CINEMATIC_OPENING_SECONDS = 3;
 
-
 export interface CinematicPhase {
   label: string;
   /** Path time at which this phase's title and layers take over. */
@@ -131,7 +130,7 @@ export interface CinematicPhase {
 
 export const CINEMATIC_PHASES: CinematicPhase[] = [
   { label: 'Oort Cloud', start: 0, still: 0, deepSpace: true, dwarf: true, asteroidBelt: false },
-  { label: 'Solar System', start: 10.2, still: 13.6, deepSpace: false, dwarf: true, asteroidBelt: true },
+  { label: 'Solar System', start: 7.8, still: 13.6, deepSpace: false, dwarf: true, asteroidBelt: true },
   { label: 'Inner Planets', start: 15.6, still: 17.6, deepSpace: false, dwarf: false, asteroidBelt: true },
   { label: 'Earth', start: 18.8, still: CINEMATIC_DURATION, deepSpace: false, dwarf: false, asteroidBelt: false, highlightPlanet: EARTH },
 ];

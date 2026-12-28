@@ -1,22 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { oortPositions, oortVisibility } from './oortCloud';
+import { oortVisibility } from './oortCloud';
 import { OORT_CLOUD } from '../data/deepspace';
 import { CINEMATIC_START_DISTANCE, cinematicPose } from './cinematicPath';
 import { CAMS } from '../data/planets';
 
 describe('Oort cloud', () => {
-  it('fills the shell between its inner and outer radius', () => {
-    const p = oortPositions(2000);
-    let min = Infinity, max = 0;
-    for (let i = 0; i < p.length; i += 3) {
-      const r = Math.hypot(p[i], p[i + 1], p[i + 2]);
-      min = Math.min(min, r); max = Math.max(max, r);
-    }
-    expect(min).toBeGreaterThanOrEqual(OORT_CLOUD.innerRadius);
-    expect(max).toBeLessThanOrEqual(OORT_CLOUD.outerRadius);
-    expect(max).toBeGreaterThan(OORT_CLOUD.outerRadius * 0.95);
-  });
-
   it('is not drawn among the planets and is fully drawn from its inner edge out', () => {
     expect(oortVisibility(0.5)).toBe(0);
     expect(oortVisibility(110)).toBe(0);
@@ -39,7 +27,7 @@ describe('Oort cloud', () => {
     }
   });
 
-  it('the whole shell fits the opening frame on a wide screen', () => {
+  it('the whole outline fits the opening frame on a wide screen', () => {
     const halfFov = (55 * Math.PI) / 360;
     expect(Math.asin(OORT_CLOUD.outerRadius / CINEMATIC_START_DISTANCE)).toBeLessThan(halfFov);
   });

@@ -23,7 +23,7 @@ const JUPITER: PlanetDef = {
   name: 'Jupiter', a: 5.20289, e: 0.04839, I: 1.304, L: 34.396, wBar: 14.728, omega: 100.474,
   aR: -0.0001161, eR: -0.00013, IR: -0.002, LR: 3034.746, wR: 0.213, oR: 0.205,
   radius: 0.16, tex: 'jupiter', color: '#cc9966', period: 4332.59,
-  distAU: '5.2', moons: 95, type: 'Gas Giant', surfaceTemp: '', gravity: '',
+  distAU: '5.2', moons: 115, type: 'Gas Giant', surfaceTemp: '', gravity: '',
 };
 
 const TOL = 0.005;

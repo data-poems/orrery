@@ -76,3 +76,8 @@ describe('dwarf planet positions', () => {
     expect(Math.acos(Math.min(1, dot)) / DEG).toBeLessThan(name === 'Ceres' ? 5.5 : 0.5);
   });
 });
+
+// Counts in JPL's satellite discovery table (ssd.jpl.nasa.gov/sats/discovery.html), read 2026-12-27.
+it.each([['Mars', 2], ['Jupiter', 115], ['Saturn', 293], ['Uranus', 29], ['Neptune', 16]])('%s has %i known moons', (name, n) => {
+  expect(ALL_BODIES.find(b => b.name === name)!.moons).toBe(n);
+});

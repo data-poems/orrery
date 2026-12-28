@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { cometXYZ, ringQuaternion, jdToDate, julianDate, planetXYZ, raDecTo3D, orbitPath, orbitPathEpoch, moonOrbitPath } from './kepler';
+import { cometXYZ, moonPhase, ringQuaternion, jdToDate, julianDate, planetXYZ, raDecTo3D, orbitPath, orbitPathEpoch, moonOrbitPath } from './kepler';
 import { heliocentricXYZ, NEARBY_STARS, raDecToSphere } from '../data/deepspace';
 import type { PlanetDef } from './kepler';
 
@@ -147,5 +147,22 @@ describe("Saturn's rings", () => {
     // Scene axes are [x, north, -y].
     expect(Math.acos(normal.y) * 180 / Math.PI).toBeCloseTo(28.05, 1);
     expect(Math.atan2(-normal.z, normal.x) * 180 / Math.PI).toBeCloseTo(79.5, 0);
+  });
+});
+
+describe('moon phase name', () => {
+  // Moon minus Sun in geocentric ecliptic longitude, JPL Horizons. Each name
+  // covers 45 degrees centred on its phase, so Full Moon runs 157.5 to 202.5.
+  it.each([
+    [2461401.5, 221.4, 'Waning Gibbous'],
+    [2474033.5, 130.0, 'Waxing Gibbous'],
+    [2451545.0, 302.9, 'Waning Crescent'],
+  ])('JD %f, elongation %f, is %s', (jd, _elongation, name) => {
+    expect(moonPhase(jd).name).toBe(name);
+  });
+
+  it('is New Moon either side of conjunction', () => {
+    expect(moonPhase(2451550.1 - 1).name).toBe('New Moon');
+    expect(moonPhase(2451550.1 + 1).name).toBe('New Moon');
   });
 });

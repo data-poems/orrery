@@ -17,4 +17,17 @@ describe('parseSolarWindSpeed', () => {
     expect(parseSolarWindSpeed(null)).toBeNull();
     expect(parseSolarWindSpeed('error')).toBeNull();
   });
+
+  it('with the current time, shows a fresh reading and hides a stale one', () => {
+    const now = Date.parse('2026-12-28T01:00:00Z');
+    expect(parseSolarWindSpeed([{ proton_speed: 403, time_tag: '2026-12-28T00:56:00Z' }], now)).toBe('403 km/s');
+    expect(parseSolarWindSpeed([{ proton_speed: 399, time_tag: '2026-12-25T00:56:00Z' }], now)).toBeNull();
+    expect(parseSolarWindSpeed({ WindSpeed: '512.4', TimeStamp: '2026-12-28 00:30:00.000' }, now)).toBe('512 km/s');
+    expect(parseSolarWindSpeed({ WindSpeed: '512.4', TimeStamp: '2026-12-27 00:30:00.000' }, now)).toBeNull();
+  });
+
+  it('with the current time, hides a reading that carries no readable time', () => {
+    expect(parseSolarWindSpeed([{ proton_speed: 403 }], Date.now())).toBeNull();
+    expect(parseSolarWindSpeed([{ proton_speed: 403, time_tag: 'soon' }], Date.now())).toBeNull();
+  });
 });

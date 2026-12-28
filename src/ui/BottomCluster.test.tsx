@@ -30,4 +30,17 @@ describe('BottomCluster accessibility', () => {
     expect(html).toContain('aria-label="Start ambient tour"');
     expect(html).toContain('>Start ambient tour</span>');
   });
+  it('gives every tile the same shape: a glyph and a caption', () => {
+    const html = renderToStaticMarkup(<BottomCluster visible accent="#ffffff"
+      accentRgb="255,255,255" onAction={() => undefined} atInnermost={false}
+      atOutermost={false} skyActive={false} tourActive={false} />);
+    const buttons = html.match(/<button[\s\S]*?<\/button>/g) ?? [];
+    expect(buttons).toHaveLength(6);
+    for (const caption of ['Explore', 'Out', 'In', 'Sky', 'Tour', 'Hide']) {
+      expect(buttons.filter((b) => b.includes(`>${caption}</span>`) && b.includes('<svg'))).toHaveLength(1);
+    }
+    for (const b of buttons) {
+      expect(b).toContain('width:48px;height:48px');
+    }
+  });
 });

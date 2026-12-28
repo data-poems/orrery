@@ -6,6 +6,11 @@ All notable changes to Orrery are documented here.
 
 ### Fixed
 
+- The six controls at the bottom are one set: each a glyph over a caption, 48
+  pixels square, outlined only while it is on. Zoom out and in had no
+  captions, Hide was a text button in another style, and every tile carried
+  its own border inside the strip's border. The strip is 62 pixels tall, 66
+  before.
 - The scene no longer slides sideways when a body's button takes keyboard
   focus while that body is off screen. The browser scrolled the canvas's
   wrapper to show the button, and the view stayed shifted (by up to most of

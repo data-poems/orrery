@@ -57,6 +57,16 @@ function TourIcon() {
   );
 }
 
+/** Hide glyph: a chevron pointing down, where the strip goes. */
+function HideIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <polyline points="6 9 12 15 18 9" />
+    </svg>
+  );
+}
+
 export interface BottomClusterProps {
   visible: boolean;
   onVisibilityChange?: (visible: boolean) => void;
@@ -105,10 +115,13 @@ function Tile({ id, label, caption, glyph, onClick, size, accent, accentRgb, dis
       className={className}
       onClick={(e) => { e.stopPropagation(); if (!disabled) onClick(); }}
       style={{
-        minWidth: size, minHeight: 52, borderRadius: 10, padding: '4px 6px', flexShrink: 0,
-        display: 'grid', placeItems: 'center',
+        // One size and one shape for every tile: a glyph over a caption, 48
+        // square. The strip's own outline frames them, so a tile is outlined
+        // only while it is on.
+        width: size, height: size, borderRadius: 10, padding: '5px 2px 4px', flexShrink: 0,
+        display: 'grid', placeItems: 'center', alignContent: 'center', gap: 1,
         background: active ? `rgba(${accentRgb},0.10)` : 'transparent',
-        border: `1px solid ${active ? `rgba(${accentRgb},0.42)` : 'rgba(255,255,255,0.12)'}`,
+        border: `1px solid ${active ? `rgba(${accentRgb},0.42)` : 'transparent'}`,
         color: active ? accent : 'rgba(255,255,255,0.85)',
         cursor: disabled ? 'default' : 'pointer',
         opacity: disabled ? 0.28 : 1,
@@ -119,7 +132,7 @@ function Tile({ id, label, caption, glyph, onClick, size, accent, accentRgb, dis
     >
       {pressed !== undefined && <span className="sr-only">{label}</span>}
       <span aria-hidden="true" className={glyphClass} style={{ display: 'grid', placeItems: 'center', lineHeight: 0 }}>{glyph}</span>
-      {caption && <span style={{ fontFamily: 'system-ui, sans-serif', fontSize: 11, lineHeight: 1.3 }}>{caption}</span>}
+      {caption && <span style={{ fontFamily: 'system-ui, sans-serif', fontSize: 10.5, lineHeight: 1.2, letterSpacing: 0.1, whiteSpace: 'nowrap' }}>{caption}</span>}
     </button>
   );
 }
@@ -149,7 +162,7 @@ export default function BottomCluster({
         position: 'fixed', zIndex: Z.controls,
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 20px)',
         left: page ? page.center : '50%', transform: 'translateX(-50%)',
-        display: 'flex', gap: 4, padding: 6, maxWidth: page ? page.width - 16 : '94vw', overflowX: 'auto',
+        display: 'flex', gap: 2, padding: 4, maxWidth: page ? page.width - 16 : '94vw', overflowX: 'auto',
         background: 'rgba(0,0,0,0.45)', border: '1px solid rgba(255,255,255,0.08)',
         borderRadius: 14, backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
         opacity: 1,
@@ -162,9 +175,9 @@ export default function BottomCluster({
       </> : <>
       <Tile id="orrery-open-controls" label="Open controls" caption="Explore" glyph={<GearIcon />} size={size} accent={accent} accentRgb={accentRgb}
         onClick={() => onAction('controls')} />
-      <Tile label="Zoom out" glyph={<MinusIcon />} size={size} accent={accent} accentRgb={accentRgb}
+      <Tile label="Zoom out" caption="Out" glyph={<MinusIcon />} size={size} accent={accent} accentRgb={accentRgb}
         disabled={atOutermost} onClick={() => onAction('zoom', 'out')} />
-      <Tile label="Zoom in" glyph={<PlusIcon />} size={size} accent={accent} accentRgb={accentRgb}
+      <Tile label="Zoom in" caption="In" glyph={<PlusIcon />} size={size} accent={accent} accentRgb={accentRgb}
         disabled={atInnermost} onClick={() => onAction('zoom', 'in')} />
       <Tile label="Stargaze: sky and constellations" caption="Sky" glyph={<StarIcon />} size={size} accent={accent} accentRgb={accentRgb}
         active={skyActive} pressed={skyActive}
@@ -175,7 +188,8 @@ export default function BottomCluster({
         accent={accent} accentRgb={accentRgb} active={tourActive} pressed={tourActive}
         glyphClass={tourActive ? 'orrery-twinkle' : undefined}
         onClick={() => onAction('autotour')} />
-      <button type="button" style={textButton} onClick={() => setVisible(false)}>Hide</button>
+      <Tile label="Hide controls" caption="Hide" glyph={<HideIcon />} size={size} accent={accent} accentRgb={accentRgb}
+        onClick={() => setVisible(false)} />
       </>}
     </nav>
   );

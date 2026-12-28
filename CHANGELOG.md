@@ -6,6 +6,10 @@ All notable changes to Orrery are documented here.
 
 ### Fixed
 
+- The scene no longer slides sideways when a body's button takes keyboard
+  focus while that body is off screen. The browser scrolled the canvas's
+  wrapper to show the button, and the view stayed shifted (by up to most of
+  the window's width) until something else was selected.
 - The opening tour starts outside the Oort cloud. It began about 1,650 units
   from the Sun, inside the cloud's inner edge, and was among the planets
   within two seconds. Now the first frame shows the whole shell from 120,000

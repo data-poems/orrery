@@ -1457,6 +1457,15 @@ function OrreryInner() {
         position: 'relative', overflow: 'hidden',
         fontFamily: "'Cormorant Garamond','Garamond','Baskerville','Georgia',serif",
       }}
+      // Focusing one of the scene's off-screen body buttons makes the browser
+      // scroll the canvas's own wrapper to show it, which slid the whole scene
+      // sideways until something else was selected. That wrapper has nothing
+      // to scroll: put it back. Scroll events do not bubble, hence capture.
+      onScrollCapture={(e) => {
+        const el = e.target;
+        if (!(el instanceof HTMLElement) || !el.querySelector('canvas')) return;
+        if (el.scrollLeft !== 0 || el.scrollTop !== 0) el.scrollTo(0, 0);
+      }}
       onClick={handleCinematicClick}
       onContextMenu={(e) => {
         // Right-click zooms out: step back from a focused body, else step the

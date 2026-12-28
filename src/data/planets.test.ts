@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { planetXYZ } from '../lib/kepler';
+import { MYTHOLOGY } from './mythology';
 import {
   ALL_BODIES,
   buildTextureUrls,
@@ -80,4 +81,10 @@ describe('dwarf planet positions', () => {
 // Counts in JPL's satellite discovery table (ssd.jpl.nasa.gov/sats/discovery.html), read 2026-12-27.
 it.each([['Mars', 2], ['Jupiter', 115], ['Saturn', 293], ['Uranus', 29], ['Neptune', 16]])('%s has %i known moons', (name, n) => {
   expect(ALL_BODIES.find(b => b.name === name)!.moons).toBe(n);
+});
+
+// Seasons are northern ones, for southern constellations too. Apus crosses the
+// meridian at 21h in July, like its neighbours.
+it.each(['Aps', 'TrA', 'Ara', 'Nor', 'Tel'])('%s is a summer constellation', (id) => {
+  expect(MYTHOLOGY[id].season).toBe('Summer (S)');
 });

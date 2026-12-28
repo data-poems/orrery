@@ -152,6 +152,17 @@ export default function BottomCluster({
   };
 
   return (
+    <>
+    {/* No panel behind the controls. The sky darkens a little toward the
+        bottom edge, across the whole width, and more in Sky mode, where a
+        constellation's name can land right behind theirs. */}
+    {visible && <div aria-hidden="true" style={{
+      position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: Z.controls - 1, pointerEvents: 'none',
+      height: 'calc(env(safe-area-inset-bottom, 0px) + 190px)',
+      background: 'linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0.74) 40%, rgba(0,0,0,0.3) 70%, rgba(0,0,0,0))',
+      opacity: skyActive ? 1 : 0.42,
+      transition: PREFERS_REDUCED_MOTION ? 'none' : 'opacity 0.6s ease',
+    }} />}
     <nav
       aria-label="View controls"
       onPointerDown={(e) => e.stopPropagation()}
@@ -161,9 +172,7 @@ export default function BottomCluster({
         bottom: 'calc(env(safe-area-inset-bottom, 0px) + 20px)',
         left: page ? page.center : '50%', transform: 'translateX(-50%)',
         display: 'flex', gap: 4, padding: 4, maxWidth: page ? page.width - 16 : '94vw', overflowX: 'auto',
-        // No panel: a patch of darker sky with no edge, so a planet or a
-        // constellation's name behind them does not run into the labels.
-        background: 'rgba(0,0,0,0.72)', borderRadius: 24, boxShadow: '0 0 16px 14px rgba(0,0,0,0.72)',
+        filter: 'drop-shadow(0 0 2px rgba(0,0,0,0.9)) drop-shadow(0 1px 4px rgba(0,0,0,0.8))',
         opacity: 1,
         transition: PREFERS_REDUCED_MOTION ? 'none' : 'opacity 0.6s ease',
       }}
@@ -191,5 +200,6 @@ export default function BottomCluster({
         onClick={() => setVisible(false)} />
       </>}
     </nav>
+    </>
   );
 }

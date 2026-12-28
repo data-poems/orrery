@@ -1,21 +1,18 @@
 /*
- * Deep space layer — Oort Cloud, spacecraft, nearby stars, galaxy markers
- *
- * Observatory mode hides the Oort Cloud (it's a solar-system-scale element
- * that doesn't fit a sky-and-inner-planets framing).
+ * Deep space layer — spacecraft, nearby stars, galaxy markers. The Oort cloud
+ * belongs to this layer too, but the tour shows it on its own, so it has its
+ * own file (OortCloud.tsx) and is placed by Scene.
  */
 
-import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { Billboard, Html, Line } from '@react-three/drei';
+import { useMemo } from 'react';
+import { Billboard, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import {
-  OORT_CLOUD, SPACECRAFT, NEARBY_STARS, LOCAL_GROUP,
+  SPACECRAFT, NEARBY_STARS, LOCAL_GROUP,
   PC_TO_AU, STAR_DISPLAY_CAP_AU,
   heliocentricXYZ, raDecToSphere,
 } from '../data/deepspace';
 import { OBSERVATORY_MODE } from '../lib/mode';
-import { oortVisibility } from '../lib/oortCloud';
 import type { Spacecraft, NearStar, GalaxyMarker } from '../data/deepspace';
 
 // Simple additive-blended glow sphere used throughout deep space markers
@@ -38,77 +35,6 @@ function GlowSphere({ color, opacity, position, scale }: {
 }
 
 const DEEP_SPACE_SPHERE_RADIUS = 920;
-
-// ─── Oort Cloud (point shell) ───────────────────────────────────────────────
-
-/** A round, soft-edged dot for the Sun point: an unmapped point is a square. */
-const DOT_TEXTURE = (() => {
-  const n = 32;
-  const data = new Uint8Array(n * n * 4).fill(255);
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const r = Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2);
-    data[(y * n + x) * 4 + 3] = Math.round(255 * Math.max(0, Math.min(1, (1 - r) * 2.5)));
-  }
-  const t = new THREE.DataTexture(data, n, n);
-  t.magFilter = THREE.LinearFilter;
-  t.minFilter = THREE.LinearFilter;
-  t.needsUpdate = true;
-  return t;
-})();
-
-/** A unit circle in the plane facing +z, closed. */
-const UNIT_CIRCLE: [number, number, number][] = Array.from({ length: 257 }, (_, i) => {
-  const a = (i / 256) * Math.PI * 2;
-  return [Math.cos(a), Math.sin(a), 0];
-});
-
-/**
- * The Oort cloud as its two boundaries: a hairline circle at the outer edge and
- * one at the inner edge, drawn like the planets' orbits. The real cloud is far
- * too sparse to see, and thousands of dots standing in for it only read as more
- * stars. The circles always face the camera, because the outline of a sphere
- * is a circle from every side. Flying in, each one grows and passes the edges
- * of the frame.
- *
- * With them sits the Sun as a single point: from out here its disc is far
- * below a pixel, and the outlines need their centre.
- */
-function OortCloud() {
-  const groupRef = useRef<THREE.Group>(null);
-  const outer = useRef<ComponentRef<typeof Line>>(null);
-  const inner = useRef<ComponentRef<typeof Line>>(null);
-  const sunMat = useRef<THREE.PointsMaterial>(null);
-  const [sunPosition] = useState(() => new Float32Array(3));
-
-  useFrame(({ camera, gl }) => {
-    const k = oortVisibility(camera.position.length());
-    if (outer.current) outer.current.material.opacity = 0.42 * k;
-    if (inner.current) inner.current.material.opacity = 0.42 * k;
-    if (sunMat.current) {
-      sunMat.current.opacity = 0.95 * k;
-      sunMat.current.size = 4.5 * gl.getPixelRatio();
-    }
-    if (groupRef.current) groupRef.current.visible = k > 0.004;
-  });
-
-  return (
-    <group ref={groupRef}>
-      <Billboard>
-        <Line ref={outer} points={UNIT_CIRCLE} scale={OORT_CLOUD.outerRadius} color="#cdd8ee" lineWidth={1}
-          transparent opacity={0} depthWrite={false} toneMapped={false} frustumCulled={false} />
-        <Line ref={inner} points={UNIT_CIRCLE} scale={OORT_CLOUD.innerRadius} color="#cdd8ee" lineWidth={1}
-          transparent opacity={0} depthWrite={false} toneMapped={false} frustumCulled={false} />
-      </Billboard>
-      <points frustumCulled={false}>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[sunPosition, 3]} />
-        </bufferGeometry>
-        <pointsMaterial ref={sunMat} map={DOT_TEXTURE} color="#ffe9b8" size={4.5} sizeAttenuation={false} transparent opacity={0}
-          toneMapped={false} blending={THREE.AdditiveBlending} depthWrite={false} />
-      </points>
-    </group>
-  );
-}
 
 // ─── Spacecraft markers ─────────────────────────────────────────────────────
 
@@ -321,8 +247,6 @@ export function DeepSpaceField({
   if (!visible) return null;
   return (
     <group>
-      {/* Disabled for launch: spherical fan triangulation in mw.json can produce streak artifacts. */}
-      {!OBSERVATORY_MODE && <OortCloud />}
       {!OBSERVATORY_MODE && <SpacecraftMarkers selSpacecraft={selSpacecraft} setSelSpacecraft={setSelSpacecraft} />}
       <NearStarMarkers selNearStar={selNearStar} setSelNearStar={setSelNearStar} />
       <GalaxyMarkers selGalaxy={selGalaxy} setSelGalaxy={setSelGalaxy} />

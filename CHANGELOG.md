@@ -30,9 +30,10 @@ All notable changes to Orrery are documented here.
   within two seconds. Now it starts 150,000 units out with the Sun a point of
   light, drifts in for three seconds while the cloud's title comes up, then
   falls through to the planets and on to Earth: 22 seconds in all, 15 before.
-- The Oort cloud is drawn as two hairline circles, its outer and inner edges,
-  in the style of the planets' orbits. It was 5,000 particles far smaller than
-  a pixel, so it showed nothing. The circles fade out inside 3,000 units.
+- The Oort cloud is drawn, as a haze on every side of the solar system: a
+  round shell of uneven mist, clear in the middle. The tour starts outside it,
+  passes through, and the planets' orbits appear inside it before it thins
+  away. It was 5,000 particles far smaller than a pixel, so it showed nothing.
 - On a narrow screen every overview stands further back, so it shows the same
   width of the system as on a wide one. On a phone the System view stopped at
   Saturn and the Outer view cut off Neptune. The tour does the same, the +/-

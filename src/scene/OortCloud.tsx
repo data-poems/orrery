@@ -30,9 +30,9 @@ const VERTEX = /* glsl */`
 `;
 
 // Works in units of the cloud's outer radius. Each ray is sampled a few times
-// through the shell, with the samples bunched around its closest approach to
-// the Sun. Per-pixel jitter hides the steps. The unevenness comes from a baked
-// texture, so a sample costs two lookups.
+// at even steps through the ball. The mist is smooth, so the steps do not show,
+// and jittering them per pixel does: it drew a weave on a phone. The unevenness
+// comes from a baked texture, so a sample costs two lookups.
 const FRAGMENT = /* glsl */`
   uniform sampler3D uHaze;
   uniform float uRadius;
@@ -51,20 +51,16 @@ const FRAGMENT = /* glsl */`
     h = sqrt(h);
     float t0 = max(tc - h, 0.0), t1 = tc + h;
     if (t1 <= t0) discard;
-    float d = max(length(cam + rd * tc), 0.35);
-    float a0 = atan(t0 - tc, d), a1 = atan(t1 - tc, d);
-    float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    float dt = (t1 - t0) / float(STEPS);
 
     vec3 sum = vec3(0.0);
     for (int i = 0; i < STEPS; i++) {
-      float s = d * tan(mix(a0, a1, (float(i) + jitter) / float(STEPS)));
-      vec3 p = cam + rd * (tc + s);
+      vec3 p = cam + rd * (t0 + (float(i) + 0.5) * dt);
       float r = length(p);
       // Clear in the middle, where the system sits.
       float shell = smoothstep(0.2, 0.7, r) * (1.0 - smoothstep(0.75, 1.0, r));
       float haze = texture(uHaze, p * 0.7 + 0.5).r * 0.62 + texture(uHaze, p * 2.3 + 0.2).r * 0.38;
-      float w = (d * d + s * s) / d * (a1 - a0) / float(STEPS);
-      sum += shell * (0.2 + 1.2 * smoothstep(0.38, 0.66, haze)) * w
+      sum += shell * (0.2 + 1.2 * smoothstep(0.38, 0.66, haze)) * dt
         * mix(vec3(0.62, 0.74, 1.0), vec3(0.36, 0.50, 0.88), smoothstep(0.3, 0.9, r));
     }
     // Toward the Sun the haze thins as the camera comes in, so the ball seen
@@ -113,7 +109,6 @@ export default function OortCloud({ on }: { on: boolean }) {
     uStandoff: { value: 1.6 },
     uStrength: { value: 0 },
   }));
-  // Fewer show as a weave.
   const [defines] = useState(() => ({ STEPS: IS_ANDROID ? 12 : 18 }));
 
   useFrame(({ camera, gl, size }, dt) => {

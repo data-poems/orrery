@@ -97,13 +97,11 @@ interface TileProps {
   active?: boolean;
   /** Pressed-state semantics for toggles (Sky). */
   pressed?: boolean;
-  /** Class applied to the button (reveal blink). */
-  className?: string;
-  /** Class applied to the glyph span (twinkle). */
+  /** Class applied to the glyph span (twinkle, or the cue after the tour). */
   glyphClass?: string;
 }
 
-function Tile({ id, label, caption, glyph, onClick, size, accent, disabled, active, pressed, className, glyphClass }: TileProps) {
+function Tile({ id, label, caption, glyph, onClick, size, accent, disabled, active, pressed, glyphClass }: TileProps) {
   return (
     <button
       id={id}
@@ -112,7 +110,6 @@ function Tile({ id, label, caption, glyph, onClick, size, accent, disabled, acti
       aria-disabled={disabled || undefined}
       aria-pressed={pressed}
       tabIndex={disabled ? -1 : 0}
-      className={className}
       onClick={(e) => { e.stopPropagation(); if (!disabled) onClick(); }}
       style={{
         // A glyph over its name, 48 square, with no box: the same light text
@@ -189,8 +186,7 @@ export default function BottomCluster({
         disabled={atInnermost} onClick={() => onAction('zoom', 'in')} />
       <Tile label="Stargaze: sky and constellations" caption="Sky" glyph={<StarIcon />} size={size} accent={accent}
         active={skyActive} pressed={skyActive}
-        className={pulse ? 'sky-toggle-blink' : undefined}
-        glyphClass={skyActive ? 'orrery-twinkle' : undefined}
+        glyphClass={pulse ? 'orrery-sky-cue' : skyActive ? 'orrery-twinkle' : undefined}
         onClick={() => onAction('toggleSky')} />
       <Tile label={tourActive ? 'Stop ambient tour' : 'Start ambient tour'} caption={tourActive ? 'Stop' : 'Tour'} glyph={<TourIcon />} size={size}
         accent={accent} active={tourActive} pressed={tourActive}

@@ -20,7 +20,8 @@ All notable changes to Orrery are documented here.
   around them. One that is on takes the accent color and a hairline under its
   name. Zoom out and in had no names, Hide was a text button in another style,
   and the names were in the system font. The phone's details button, the
-  buttons on a body's card and the tour's Skip button are plain text too.
+  buttons on a body's card and the tour's Skip button are plain text too. When
+  the tour lands, the Sky button's star glows; it was a white box blinking.
 - The scene no longer slides sideways when a body's button takes keyboard
   focus while that body is off screen. The browser scrolled the canvas's
   wrapper to show the button, and the view stayed shifted (by up to most of

@@ -12,7 +12,7 @@ it('keeps explicitly opened details readable and closes without navigating', asy
   const back = vi.fn();
   try {
     await act(async () => root.render(<BodyStats name="Sun" subtitle="Star" color="yellow"
-      stats={[{ label: 'Type', value: 'G2V' }]} accent="white" accentRgb="255,255,255"
+      stats={[{ label: 'Type', value: 'G2V' }]} accent="white"
       onBack={back} compact hudVisible={false} />));
     const open = host.querySelector('button')!;
     await act(async () => open.click());

@@ -12,7 +12,6 @@ import { raDecTo3D } from '../lib/kepler';
 export const OORT_CLOUD = {
   innerRadius: 2000,    // AU (inner edge, ~Hills Cloud)
   outerRadius: 50000,   // AU (estimated outer edge)
-  particleCount: 5000,  // visual particles (instanced)
 };
 
 // ─── Spacecraft ────────────────────────────────────────────────────────────────

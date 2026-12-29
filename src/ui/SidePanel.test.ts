@@ -27,6 +27,8 @@ describe('SidePanel controlled state', () => {
       expect(button.style.height).toBe('');
       expect(button.style.minHeight).toBe('48px');
     }
+    // Two to a row, on or off, each with its state in aria-pressed.
+    expect(buttons.filter(item => item.hasAttribute('aria-pressed'))).toHaveLength(8);
     const inner = buttons.find(item => item.textContent === 'Inner')!;
     expect(inner.parentElement?.style.flexWrap).toBe('wrap');
     expect(inner.style.height).toBe('');

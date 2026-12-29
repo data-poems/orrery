@@ -510,14 +510,15 @@ export default function Panels(props: PanelProps) {
   const [paleBlueDot, setPaleBlueDot] = useState(false);
   const paleBlueShownRef = useRef(false);
   useEffect(() => {
-    if (paleBlueShownRef.current || observatoryMode || cameraDistance <= 5000) return;
+    // Not during the opening tour: it starts this far out by itself.
+    if (paleBlueShownRef.current || observatoryMode || cinematic || cameraDistance <= 5000) return;
     paleBlueShownRef.current = true;
     // Defer past the synchronous effect body (avoids cascading-render lint and
     // lets the fade-in animation mount cleanly).
     const show = window.setTimeout(() => setPaleBlueDot(true), 0);
     const hide = window.setTimeout(() => setPaleBlueDot(false), 9000);
     return () => { window.clearTimeout(show); window.clearTimeout(hide); };
-  }, [cameraDistance, observatoryMode]);
+  }, [cameraDistance, cinematic, observatoryMode]);
   // The SidePanel + '?' shortcut open these dialogs via window events.
   // About and Keyboard shortcuts are opened from the Controls panel, which
   // closes to make room. Closing the dialog goes back to it.
@@ -843,7 +844,6 @@ export default function Panels(props: PanelProps) {
             { label: 'Surface', value: '5,772 K' },
           ] : planetStats}
           accent={accent}
-          accentRgb={accentRgb}
           onBack={props.onZoomOut}
           compact={compact}
           hudVisible={hudVisible}
@@ -974,7 +974,9 @@ export default function Panels(props: PanelProps) {
           style={{
             position: 'fixed',
             left: '50%',
-            bottom: 'calc(env(safe-area-inset-bottom, 0px) + 64px)',
+            // Clear of the control bar (20 from the edge, 58 tall), whose
+            // top the attribution line used to run into on a phone.
+            bottom: 'calc(env(safe-area-inset-bottom, 0px) + 100px)',
             transform: 'translateX(-50%)',
             zIndex: Z.controls,
             maxWidth: 'min(78vw, 520px)',

@@ -17,6 +17,7 @@ import { CometField } from './Comets';
 import { MeteorField } from './Meteors';
 // DeepSpace (spacecraft, near-stars, galaxies) is off by default and renders
 // nothing until toggled — lazy-load it so its module stays out of first paint.
+const OortCloud = lazy(() => import('./OortCloud'));
 const DeepSpaceField = lazy(() => import('./DeepSpace').then(m => ({ default: m.DeepSpaceField })));
 import CamCtrl from './CamCtrl';
 import { bumpPositionsUpdateCounter } from '../lib/orreryDiag';
@@ -111,6 +112,11 @@ export default function Scene({
 }: SceneProps) {
   const [hov, setHov] = useState<number | null>(null);
   const [hovMoon, setHovMoon] = useState<number | null>(null);
+  // The Oort haze shows in the tour and with the deep space layer. Once shown
+  // it stays mounted, so turning it off fades instead of cutting.
+  const oortOn = !OBSERVATORY_MODE && (showDeepSpace || cinematic);
+  const [oortWanted, setOortWanted] = useState(oortOn);
+  if (oortOn && !oortWanted) setOortWanted(true);
 
   const positionsRef = useRef(new Map<number, [number, number, number]>());
   // Must start at -Infinity so the first effect run always notifies the parent.
@@ -232,6 +238,11 @@ export default function Scene({
         setSelMeteor={setSelMeteor}
         onLoad={() => onLoadComplete?.('meteors')}
       />
+      {oortWanted && (
+        <Suspense fallback={null}>
+          <OortCloud on={oortOn} />
+        </Suspense>
+      )}
       {showDeepSpace && (
         <Suspense fallback={null}>
           <DeepSpaceField

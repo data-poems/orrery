@@ -1,16 +1,14 @@
 /*
- * Deep space layer — Oort Cloud, spacecraft, nearby stars, galaxy markers
- *
- * Observatory mode hides the Oort Cloud (it's a solar-system-scale element
- * that doesn't fit a sky-and-inner-planets framing).
+ * Deep space layer — spacecraft, nearby stars, galaxy markers. The Oort cloud
+ * belongs to this layer too, but the tour shows it on its own, so it has its
+ * own file (OortCloud.tsx) and is placed by Scene.
  */
 
-import { useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useMemo } from 'react';
 import { Billboard, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import {
-  OORT_CLOUD, SPACECRAFT, NEARBY_STARS, LOCAL_GROUP,
+  SPACECRAFT, NEARBY_STARS, LOCAL_GROUP,
   PC_TO_AU, STAR_DISPLAY_CAP_AU,
   heliocentricXYZ, raDecToSphere,
 } from '../data/deepspace';
@@ -37,66 +35,6 @@ function GlowSphere({ color, opacity, position, scale }: {
 }
 
 const DEEP_SPACE_SPHERE_RADIUS = 920;
-
-// ─── Oort Cloud (instanced particle shell) ──────────────────────────────────
-
-function OortCloud() {
-  const meshRef = useRef<THREE.InstancedMesh>(null);
-  const initializedRef = useRef(false);
-
-  const [matrices] = useState(() => {
-    const { innerRadius, outerRadius, particleCount } = OORT_CLOUD;
-    const arr = new Float32Array(particleCount * 16);
-    const mat4 = new THREE.Matrix4();
-
-    for (let i = 0; i < particleCount; i++) {
-      // Spherical shell distribution
-      const u = Math.random();
-      // Bias toward outer regions (cubic distribution in radius)
-      const r = innerRadius + (outerRadius - innerRadius) * Math.cbrt(u);
-      const theta = Math.acos(2 * Math.random() - 1);
-      const phi = Math.random() * Math.PI * 2;
-
-      const x = r * Math.sin(theta) * Math.cos(phi);
-      const y = r * Math.cos(theta);
-      const z = r * Math.sin(theta) * Math.sin(phi);
-
-      const scale = 0.3 + Math.random() * 0.5;
-      mat4.makeTranslation(x, y, z);
-      mat4.scale(new THREE.Vector3(scale, scale, scale));
-      mat4.toArray(arr, i * 16);
-    }
-    return arr;
-  });
-
-  // Apply matrices on mount
-  useFrame(() => {
-    const mesh = meshRef.current;
-    if (!mesh || initializedRef.current) return;
-    const { particleCount } = OORT_CLOUD;
-    const mat4 = new THREE.Matrix4();
-    for (let i = 0; i < particleCount; i++) {
-      mat4.fromArray(matrices, i * 16);
-      mesh.setMatrixAt(i, mat4);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-    initializedRef.current = true;
-  });
-
-  // Slow rotation for visual interest
-  useFrame((_, dt) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y += dt * 0.0005;
-    }
-  });
-
-  return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, OORT_CLOUD.particleCount]}>
-      <icosahedronGeometry args={[1, 0]} />
-      <meshBasicMaterial color="#aaccff" transparent opacity={0.12} toneMapped={false} blending={THREE.AdditiveBlending} depthWrite={false} />
-    </instancedMesh>
-  );
-}
 
 // ─── Spacecraft markers ─────────────────────────────────────────────────────
 
@@ -309,8 +247,6 @@ export function DeepSpaceField({
   if (!visible) return null;
   return (
     <group>
-      {/* Disabled for launch: spherical fan triangulation in mw.json can produce streak artifacts. */}
-      {!OBSERVATORY_MODE && <OortCloud />}
       {!OBSERVATORY_MODE && <SpacecraftMarkers selSpacecraft={selSpacecraft} setSelSpacecraft={setSelSpacecraft} />}
       <NearStarMarkers selNearStar={selNearStar} setSelNearStar={setSelNearStar} />
       <GalaxyMarkers selGalaxy={selGalaxy} setSelGalaxy={setSelGalaxy} />

@@ -6,6 +6,35 @@ All notable changes to Orrery are documented here.
 
 ### Fixed
 
+- The Explore panel fits a phone screen without scrolling and is as tall as
+  its contents instead of the whole window. Views are five across; the
+  random destination, the tour, the eight things to show and About are two
+  across, each an outlined button that fills in while it is on. It was one
+  full-width row per item, 912 pixels of content in a full-height drawer. Its
+  title reads Explore, matching the tile that opens it.
+- The Explore tile's glyph is a compass. It was a settings gear.
+- The Pale Blue Dot line sits clear of the control bar. On a phone its
+  attribution ran into the top of the bar.
+- The controls at the bottom are one set of six, each a glyph over its name in
+  the same face as the rest of the interface, with no strip, outline or fill
+  around them. One that is on takes the accent color and a hairline under its
+  name. Zoom out and in had no names, Hide was a text button in another style,
+  and the names were in the system font. The phone's details button, the
+  buttons on a body's card and the tour's Skip button are plain text too. When
+  the tour lands, the Sky button's star glows; it was a white box blinking.
+- The scene no longer slides sideways when a body's button takes keyboard
+  focus while that body is off screen. The browser scrolled the canvas's
+  wrapper to show the button, and the view stayed shifted (by up to most of
+  the window's width) until something else was selected.
+- The opening tour starts outside the Oort cloud. It began about 1,650 units
+  from the Sun, inside the cloud's inner edge, and was among the planets
+  within two seconds. Now it starts 150,000 units out with the Sun a point of
+  light, drifts in for three seconds while the cloud's title comes up, then
+  falls through to the planets and on to Earth: 22 seconds in all, 15 before.
+- The Oort cloud is drawn, as a haze on every side of the solar system: a
+  round shell of uneven mist, clear in the middle. The tour starts outside it,
+  passes through, and the planets' orbits appear inside it before it thins
+  away. It was 5,000 particles far smaller than a pixel, so it showed nothing.
 - On a narrow screen every overview stands further back, so it shows the same
   width of the system as on a wide one. On a phone the System view stopped at
   Saturn and the Outer view cut off Neptune. The tour does the same, the +/-

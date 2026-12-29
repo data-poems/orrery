@@ -1457,6 +1457,15 @@ function OrreryInner() {
         position: 'relative', overflow: 'hidden',
         fontFamily: "'Cormorant Garamond','Garamond','Baskerville','Georgia',serif",
       }}
+      // Focusing one of the scene's off-screen body buttons makes the browser
+      // scroll the canvas's own wrapper to show it, which slid the whole scene
+      // sideways until something else was selected. That wrapper has nothing
+      // to scroll: put it back. Scroll events do not bubble, hence capture.
+      onScrollCapture={(e) => {
+        const el = e.target;
+        if (!(el instanceof HTMLElement) || !el.querySelector('canvas')) return;
+        if (el.scrollLeft !== 0 || el.scrollTop !== 0) el.scrollTo(0, 0);
+      }}
       onClick={handleCinematicClick}
       onContextMenu={(e) => {
         // Right-click zooms out: step back from a focused body, else step the
@@ -1475,7 +1484,8 @@ function OrreryInner() {
           position: OBSERVATORY_MODE ? [1, 0.001, 0] : [0, 3, 4],
           fov: 55,
           near: 0.02,
-          far: 250000,
+          // Past the far side of the Oort cloud from the tour's opening frame.
+          far: 400000,
         }}
         style={duoLayout?.kind === 'tabletop'
           ? { position: 'absolute', top: 0, left: 0, right: 0, height: duoLayout.foldTop }
@@ -1622,7 +1632,6 @@ function OrreryInner() {
           onVisibilityChange={setHudActive}
           pulse={pulseSkyToggle}
           accent={theme.uiAccent}
-          accentRgb={accentRgb}
           onAction={handleArcAction}
           atInnermost={atInnermost}
           atOutermost={atOutermost}
@@ -1656,15 +1665,14 @@ function OrreryInner() {
               zIndex: 25,
               minHeight: 48,
               minWidth: 48,
-              padding: '9px 18px',
-              borderRadius: 8,
-              background: 'rgba(0,0,0,0.4)',
-              color: 'rgba(255,255,255,0.86)',
-              backdropFilter: 'blur(8px)',
-              WebkitBackdropFilter: 'blur(8px)',
+              padding: '0 10px',
+              background: 'none',
+              border: 'none',
+              textShadow: '0 1px 4px rgba(0,0,0,0.9)',
               cursor: 'pointer',
               fontFamily: 'inherit',
-              fontSize: 15,
+              fontSize: 16,
+              fontStyle: 'italic',
               letterSpacing: 1,
               animation: 'orrery-fade-in 0.8s ease both',
             }}

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   CINEMATIC_DURATION,
+  CINEMATIC_OPENING_SECONDS,
   CINEMATIC_PHASES,
   FOCUS_ELEVATION,
   alignAzimuth,
@@ -19,6 +20,7 @@ import {
   sunlitAzimuth,
   type Vec3,
 } from './cinematicPath';
+import { OORT_CLOUD } from '../data/deepspace';
 
 const EARTH: Vec3 = [0.42, 0.0, 0.9];
 const FRAME = 1 / 60;
@@ -38,7 +40,10 @@ describe('cinematic flight path', () => {
   it('starts in deep space, at rest, looking at the Sun', () => {
     const start = cinematicPose(0, EARTH);
     expect(start.center).toEqual([0, 0, 0]);
-    expect(start.dist).toBeGreaterThan(1000);
+    // Outside the Oort cloud's outer edge, and inside the camera's far plane
+    // even after the cloud's far side is added.
+    expect(start.dist).toBeGreaterThan(OORT_CLOUD.outerRadius * 2);
+    expect(start.dist + OORT_CLOUD.outerRadius).toBeLessThan(400000);
     const next = cinematicPose(FRAME, EARTH);
     expect(Math.abs(Math.log10(next.dist) - Math.log10(start.dist))).toBeLessThan(1e-4);
   });
@@ -59,13 +64,22 @@ describe('cinematic flight path', () => {
     }
   });
 
+  it('stays outside the Oort cloud until the title has had time to appear', () => {
+    // The title fades in over the first 1.6 seconds (Orrery.tsx).
+    for (let t = 0; t <= CINEMATIC_OPENING_SECONDS; t += 0.1) {
+      expect(cinematicPose(t, EARTH).dist).toBeGreaterThan(OORT_CLOUD.outerRadius * 1.4);
+    }
+    expect(cinematicPose(2, EARTH).dist).toBeGreaterThan(OORT_CLOUD.outerRadius * 2);
+  });
+
   it('only ever moves inward: no reversals, no stops before the landing', () => {
     let prev = cinematicPose(0, EARTH).dist;
     for (let t = 0.5; t <= CINEMATIC_DURATION - 0.5; t += FRAME) {
       const d = cinematicPose(t, EARTH).dist;
       expect(d).toBeLessThan(prev);
-      // Never slower than a tenth of a decade per second mid-flight.
-      expect((Math.log10(prev) - Math.log10(d)) / FRAME).toBeGreaterThan(0.1);
+      // Never slower than a tenth of a decade per second once it dives. The
+      // opening drift outside the cloud is slower, but still always inward.
+      if (t > CINEMATIC_OPENING_SECONDS) expect((Math.log10(prev) - Math.log10(d)) / FRAME).toBeGreaterThan(0.1);
       prev = d;
     }
   });
@@ -157,14 +171,16 @@ describe('narrow screens', () => {
   it('the tour stands further back on a phone and still lands at the phone close-up', () => {
     const view = cinematicViewFor(PHONE);
     expect(view.fit).toBeCloseTo(portraitFit(PHONE), 9);
-    expect(cinematicPose(0, EARTH, view).dist).toBeCloseTo(cinematicPose(0, EARTH).dist * view.fit, 6);
+    expect(cinematicPose(0, EARTH, view).dist).toBeGreaterThan(cinematicPose(0, EARTH).dist * 1.5);
+    expect(cinematicPose(0, EARTH, cinematicViewFor(0.2)).dist + OORT_CLOUD.outerRadius).toBeLessThan(400000);
+    expect(cinematicPose(13.6, EARTH, view).dist).toBeCloseTo(cinematicPose(13.6, EARTH).dist * view.fit, 6);
     expect(cinematicPose(CINEMATIC_DURATION, EARTH, view).dist).toBeCloseTo(planetFocusDistance(2, PHONE), 9);
     // Still one continuous dive: always inward, never stopped, no rush.
     let prev = cinematicPose(0.5 - FRAME, EARTH, view).dist;
     for (let t = 0.5; t <= CINEMATIC_DURATION - 0.5; t += FRAME) {
       const d = cinematicPose(t, EARTH, view).dist;
       const rate = (Math.log10(prev) - Math.log10(d)) / FRAME;
-      expect(rate).toBeGreaterThan(0.1);
+      expect(rate).toBeGreaterThan(t > CINEMATIC_OPENING_SECONDS ? 0.1 : 0);
       expect(rate).toBeLessThan(0.6);
       prev = d;
     }
@@ -205,9 +221,9 @@ describe('pose helpers', () => {
 
   it('a replay pulls back for longer the closer in it starts', () => {
     const near = cinematicEntrySeconds({ center: [1, 0, 0], dist: 0.5, az: 0, el: 0.4 });
-    const far = cinematicEntrySeconds({ center: [0, 0, 0], dist: 1400, az: 0, el: 0.4 });
+    const far = cinematicEntrySeconds({ center: [0, 0, 0], dist: 60000, az: 0, el: 0.4 });
     expect(near).toBeGreaterThan(far);
-    expect(near).toBeLessThanOrEqual(4.5);
+    expect(near).toBeLessThanOrEqual(6);
     expect(far).toBe(1.5);
   });
 

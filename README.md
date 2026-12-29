@@ -86,12 +86,14 @@ React 19, TypeScript 5.9, Three.js (r183) via @react-three/fiber + @react-three/
 
 ## Android release
 
-Android version **1.3.3 (789)** is available as a signed direct download. It passed
-the one-hour Fire-tablet foreground memory observation on November 26, 2026,
-with no recorded crash or ANR and thermal status 0. Offline cold launch,
-sleep/wake, large text, reduced motion, VoiceView, and listing screenshots were
-not rerun on these exact bytes. An Amazon Appstore record had not been created
-as of November 29; store upload and submission remain manual steps.
+Android version **1.4.0 (791)** is available as a signed direct download. It has
+been run on an Android 16 emulator, as an update over 1.3.3 and as a fresh
+install, but not on a Fire tablet, and the drawn Oort cloud adds graphics work.
+Version 1.3.3 (789) passed the one-hour Fire-tablet foreground memory observation
+on November 26, 2026, with no recorded crash or ANR and thermal status 0. Offline
+cold launch, sleep/wake, large text, reduced motion, VoiceView, and listing
+screenshots were not rerun on those bytes. An Amazon Appstore record had not been
+created as of November 29; store upload and submission remain manual steps.
 
 Builds 781 and 782 failed the earlier memory-stability gate and remain blocked
 from submission. See [`android/AMAZON-DEVICE-EVIDENCE.md`](android/AMAZON-DEVICE-EVIDENCE.md)

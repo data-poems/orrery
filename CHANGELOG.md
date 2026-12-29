@@ -102,12 +102,15 @@ All notable changes to Orrery are documented here.
 
 - Version 1.4.0, shared native build 791 (790 is an iOS-only build of 1.3.3):
   the opening tour from outside the Oort cloud and the plainer controls in the
-  iPhone, iPad and Android apps.
+  iPhone, iPad and Android apps. Android 1.4.0 (791) was released December 29,
+  2026: GitHub release v1.4.0, the direct download and the hosted F-Droid
+  repository. iOS 1.4.0 (791) was uploaded to TestFlight the same day; it has
+  not been sent to App Review.
 - Version 1.3.3, shared native build 789: the first app build with the
   opening tour, picking, narrow-screen and near-Earth feed changes listed
   under Fixed below. Android 1.3.3 (789) was released November 26, 2026: GitHub release v1.3.3, the
   direct download and the hosted F-Droid repository. iOS 1.3.3 (789) went to TestFlight
-  the same day (internal group); it has not been sent to App Review. The Android build
+  the same day (internal group) and to the App Store on December 1. The Android build
   passed a one-hour run on a Fire HD 8 (memory steady near 550 MB); it has no Amazon
   listing.
 - The privacy page is dated November 25, 2026: NASA NeoWs is contacted when

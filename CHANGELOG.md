@@ -38,6 +38,9 @@ All notable changes to Orrery are documented here.
   shell is drawn closer than it is: at true scale it is a thousand times wider
   than the orbits, so the two could never share a frame. It was 5,000 particles
   far smaller than a pixel, so it showed nothing.
+- The iPhone, iPad and Android apps bundle the interface's typeface, Cormorant
+  Garamond. They drop the website's request to Google Fonts and had nothing in
+  its place, so Android showed its plain system serif.
 - On a narrow screen every overview stands further back, so it shows the same
   width of the system as on a wide one. On a phone the System view stopped at
   Saturn and the Outer view cut off Neptune. The tour does the same, the +/-

@@ -1,67 +1,73 @@
 /*
- * The Oort cloud as a haze on every side of the solar system: a hollow round
- * shell of uneven mist with no edge. The real cloud is far too sparse to see.
- * Dots standing in for it read as more stars, and outlines read as targets.
+ * The Oort cloud: a hollow shell of uneven mist all the way around the solar
+ * system. The real cloud is far too sparse to see. Dots standing in for it read
+ * as more stars, and outlines read as targets.
  *
- * From outside it is a pale ball with a clear middle. On the way in it closes
- * around the camera, and it stays behind the planets' orbits as they appear.
+ * From outside it is a ball of mist. On the way in it opens around the camera,
+ * and the planets' orbits come up in the clear middle with the cloud on every
+ * side. At true scale the two never share a frame: by the time an orbit is
+ * wide enough to see, the shell is a thousand times further out and looks the
+ * same in every direction. So near the Sun the shell is drawn closer than it
+ * is; see oortStandoff.
  */
 import { useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { OORT_CLOUD } from '../data/deepspace';
-import { bakeHaze, oortVisibility } from '../lib/oortCloud';
+import { bakeHaze, oortStandoff, oortVisibility } from '../lib/oortCloud';
+import { IS_ANDROID } from '../lib/platform';
 
 const HAZE_SIZE = 48;
 
 const VERTEX = /* glsl */`
-  varying vec3 vP;
+  varying vec3 vRay;
   void main() {
-    vP = position;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    // There is no depth test, and at this range rounding can put the far side
-    // a hair past the far plane, which cut holes in the haze.
+    // The ball is always centered on the eye, so only its direction matters.
+    vRay = position;
+    gl_Position = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0);
     gl_Position.z = 0.0;
   }
 `;
 
 // Works in units of the cloud's outer radius. Each ray is sampled a few times
-// through the shell, with the samples bunched around its closest approach to
-// the Sun. Per-pixel jitter hides the steps. The unevenness comes from a baked
-// texture, so a sample costs two lookups.
+// at even steps through the ball. The mist is smooth, so the steps do not show,
+// and jittering them per pixel does: it drew a weave on a phone. The unevenness
+// comes from a baked texture, so a sample costs two lookups.
 const FRAGMENT = /* glsl */`
   uniform sampler3D uHaze;
-  uniform vec3 uCam;
+  uniform float uRadius;
+  uniform float uStandoff;
   uniform float uStrength;
-  varying vec3 vP;
+  varying vec3 vRay;
 
   void main() {
-    vec3 rd = normalize(vP - uCam);
-    float tc = -dot(uCam, rd);
-    float h = tc * tc - dot(uCam, uCam) + 1.0;
+    float dist = max(length(cameraPosition), 1e-3);
+    float far = dist / uRadius;
+    vec3 cam = cameraPosition / dist * sqrt(uStandoff * uStandoff + far * far);
+    vec3 rd = normalize(vRay);
+    float tc = -dot(cam, rd);
+    float h = tc * tc - dot(cam, cam) + 1.0;
     if (h <= 0.0) discard;
     h = sqrt(h);
     float t0 = max(tc - h, 0.0), t1 = tc + h;
     if (t1 <= t0) discard;
-    float d = max(length(uCam + rd * tc), 0.35);
-    float a0 = atan(t0 - tc, d), a1 = atan(t1 - tc, d);
-    float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    float dt = (t1 - t0) / float(STEPS);
 
-    // From inside, a ray crosses only the far half: keep it as thick to the eye.
-    float gain = mix(0.72, 0.4, smoothstep(0.3, 1.3, length(uCam)));
     vec3 sum = vec3(0.0);
     for (int i = 0; i < STEPS; i++) {
-      float s = d * tan(mix(a0, a1, (float(i) + jitter) / float(STEPS)));
-      vec3 p = uCam + rd * (tc + s);
+      vec3 p = cam + rd * (t0 + (float(i) + 0.5) * dt);
       float r = length(p);
       // Clear in the middle, where the system sits.
-      float shell = smoothstep(0.08, 0.62, r) * (1.0 - smoothstep(0.7, 1.0, r));
-      float haze = texture(uHaze, p * 1.1 + 0.5).r * 0.6 + texture(uHaze, p * 2.9 + 0.2).r * 0.4;
-      float w = (d * d + s * s) / d * (a1 - a0) / float(STEPS);
-      sum += shell * (0.34 + 0.95 * smoothstep(0.36, 0.7, haze)) * w
-        * mix(vec3(0.62, 0.74, 1.0), vec3(0.36, 0.50, 0.88), smoothstep(0.2, 0.85, r));
+      float shell = smoothstep(0.2, 0.7, r) * (1.0 - smoothstep(0.75, 1.0, r));
+      float haze = texture(uHaze, p * 0.7 + 0.5).r * 0.62 + texture(uHaze, p * 2.3 + 0.2).r * 0.38;
+      sum += shell * (0.2 + 1.2 * smoothstep(0.38, 0.66, haze)) * dt
+        * mix(vec3(0.62, 0.74, 1.0), vec3(0.36, 0.50, 0.88), smoothstep(0.3, 0.9, r));
     }
-    gl_FragColor = vec4((1.0 - exp(-sum * gain)) * uStrength, 1.0);
+    // Toward the Sun the haze thins as the camera comes in, so the ball seen
+    // from outside opens into a hollow with the system in it.
+    float b = tc > 0.0 ? length(cam + rd * tc) : length(cam);
+    float middle = mix(0.12, 0.8, smoothstep(1.3, 2.6, length(cam)));
+    gl_FragColor = vec4((1.0 - exp(-sum * 0.6)) * mix(middle, 1.0, smoothstep(0.1, 0.75, b)) * uStrength, 1.0);
   }
 `;
 
@@ -99,17 +105,18 @@ export default function OortCloud({ on }: { on: boolean }) {
   const [dot] = useState(dotTexture);
   const [uniforms] = useState(() => ({
     uHaze: { value: hazeTexture() },
-    uCam: { value: new THREE.Vector3() },
+    uRadius: { value: OORT_CLOUD.outerRadius },
+    uStandoff: { value: 1.6 },
     uStrength: { value: 0 },
   }));
-  const [defines] = useState(() => ({ STEPS: 18 }));
+  const [defines] = useState(() => ({ STEPS: IS_ANDROID ? 12 : 18 }));
 
-  useFrame(({ camera, gl }, dt) => {
+  useFrame(({ camera, gl, size }, dt) => {
     shown.current = THREE.MathUtils.damp(shown.current, on ? 1 : 0, 4, Math.min(dt, 0.1));
     const k = oortVisibility(camera.position.length()) * shown.current;
     if (groupRef.current) groupRef.current.visible = k > 0.004;
     if (cloudMat.current) {
-      cloudMat.current.uniforms.uCam.value.copy(camera.position).divideScalar(OORT_CLOUD.outerRadius);
+      cloudMat.current.uniforms.uStandoff.value = oortStandoff(camera.position.length(), size.width / size.height);
       cloudMat.current.uniforms.uStrength.value = k;
     }
     if (sunMat.current) {
@@ -120,8 +127,8 @@ export default function OortCloud({ on }: { on: boolean }) {
 
   return (
     <group ref={groupRef}>
-      <mesh scale={OORT_CLOUD.outerRadius} frustumCulled={false}>
-        <sphereGeometry args={[1.02, 48, 32]} />
+      <mesh frustumCulled={false}>
+        <sphereGeometry args={[1, 48, 32]} />
         <shaderMaterial ref={cloudMat} vertexShader={VERTEX} fragmentShader={FRAGMENT}
           uniforms={uniforms} defines={defines} side={THREE.BackSide} transparent
           blending={THREE.AdditiveBlending} depthWrite={false} depthTest={false} toneMapped={false} />

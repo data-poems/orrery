@@ -22,7 +22,7 @@ live data with scaled distances and sizes.
 - **95 comets** from the Minor Planet Center
 - **113 meteor shower radiants** from the IAU Meteor Data Center
 - **5 interstellar spacecraft** at their mid-2026 distances (Voyager 1 at 171 AU, Voyager 2 at 143 AU, New Horizons, Pioneer 10/11)
-- **Oort Cloud** particle shell (2,000-50,000 AU)
+- **Oort Cloud** as a shell of mist all the way around the system (2,000-50,000 AU, drawn closer than it is once the orbits are in view)
 
 ### Live data
 
@@ -33,7 +33,7 @@ live data with scaled distances and sizes.
 ### Features
 
 - WebXR immersive mode: an **Enter VR** button appears on WebXR headsets (Apple Vision Pro with Safari, Meta Quest, Pico, and PCVR) and drops you inside the system with motion controllers, hand tracking, or pinch-to-select, whichever the headset reports
-- First-visit cinematic tour: one continuous 15-second flight from deep space to Earth, with a Skip tour button and an explicit Replay Cinematic Tour action in Controls
+- First-visit cinematic tour: one continuous 22-second flight from outside the Oort Cloud to Earth, with a Skip tour button and Replay cinematic tour in Explore
 - Stargazer mode with immersive constellation + starfield emphasis
 - Deep Space layer (Oort Cloud, spacecraft, nearby star markers, galaxy markers) can be toggled independently
 - Click any planet to zoom in; click Sol or any moon to drill down
@@ -99,7 +99,7 @@ for current results, [`android/AMAZON-RELEASE.md`](android/AMAZON-RELEASE.md) fo
 release steps, and [`android/FIRE-GRAPHICS-INVESTIGATION.md`](android/FIRE-GRAPHICS-INVESTIGATION.md)
 for the earlier tour-timer investigation.
 
-The Capacitor Android shell uses the same marketing version (`1.3.3`) as
+The Capacitor Android shell uses the same marketing version (`1.4.0`) as
 `package.json` and iOS, and the same positive native build number as iOS
 `CURRENT_PROJECT_VERSION`. Gradle stops if those values drift. Android keeps the
 existing low-GPU profile: Android WebViews use 2K textures, reduced blended star

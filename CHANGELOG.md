@@ -31,10 +31,16 @@ All notable changes to Orrery are documented here.
   within two seconds. Now it starts 150,000 units out with the Sun a point of
   light, drifts in for three seconds while the cloud's title comes up, then
   falls through to the planets and on to Earth: 22 seconds in all, 15 before.
-- The Oort cloud is drawn, as a haze on every side of the solar system: a
-  round shell of uneven mist, clear in the middle. The tour starts outside it,
-  passes through, and the planets' orbits appear inside it before it thins
-  away. It was 5,000 particles far smaller than a pixel, so it showed nothing.
+- The Oort cloud is drawn, as a shell of uneven mist all the way around the
+  solar system. The tour starts outside it, where it is a ball; it opens around
+  the camera, and the planets' orbits come up in the clear middle with the
+  cloud on every side. The Oort view shows the same thing. Near the Sun the
+  shell is drawn closer than it is: at true scale it is a thousand times wider
+  than the orbits, so the two could never share a frame. It was 5,000 particles
+  far smaller than a pixel, so it showed nothing.
+- The iPhone, iPad and Android apps bundle the interface's typeface, Cormorant
+  Garamond. They drop the website's request to Google Fonts and had nothing in
+  its place, so Android showed its plain system serif.
 - On a narrow screen every overview stands further back, so it shows the same
   width of the system as on a wide one. On a phone the System view stopped at
   Saturn and the Outer view cut off Neptune. The tour does the same, the +/-
@@ -94,6 +100,9 @@ All notable changes to Orrery are documented here.
 
 ### Changed
 
+- Version 1.4.0, shared native build 791 (790 is an iOS-only build of 1.3.3):
+  the opening tour from outside the Oort cloud and the plainer controls in the
+  iPhone, iPad and Android apps.
 - Version 1.3.3, shared native build 789: the first app build with the
   opening tour, picking, narrow-screen and near-Earth feed changes listed
   under Fixed below. Android 1.3.3 (789) was released November 26, 2026: GitHub release v1.3.3, the

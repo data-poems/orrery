@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { bakeHaze, oortVisibility } from './oortCloud';
+import { bakeHaze, oortStandoff, oortVisibility } from './oortCloud';
 import { OORT_CLOUD } from '../data/deepspace';
 import { CINEMATIC_START_DISTANCE, cinematicPose } from './cinematicPath';
 import { CAMS } from '../data/planets';
@@ -29,6 +29,23 @@ describe('Oort cloud', () => {
       if (d < 600 && d > 200) expect(k).toBeGreaterThan(0.3);
       if (d < 30) expect(k).toBe(0);
     }
+  });
+
+  it('opens steadily around the camera the whole way in, on any screen', () => {
+    // Distance to the Sun in the shell's radii, as drawn. Under 1, haze is all around.
+    const drawn = (d: number, aspect: number) => Math.hypot(oortStandoff(d, aspect), d / OORT_CLOUD.outerRadius);
+    for (const aspect of [16 / 9, 1, 390 / 844]) {
+      let last = Infinity;
+      for (let d = CINEMATIC_START_DISTANCE; d > 40; d *= 0.8) {
+        const now = drawn(d, aspect);
+        expect(now).toBeLessThan(last * 0.995);
+        expect(now).toBeGreaterThan(last === Infinity ? 1 : last * 0.7);
+        last = now;
+      }
+    }
+    // Within a fifth of its true size from outside, and around the camera among the orbits.
+    expect(drawn(CINEMATIC_START_DISTANCE, 16 / 9)).toBeLessThan(1.2 * CINEMATIC_START_DISTANCE / OORT_CLOUD.outerRadius);
+    expect(drawn(300, 16 / 9)).toBeLessThan(1);
   });
 
   it('bakes haze that repeats without a seam and has thick and thin places', () => {

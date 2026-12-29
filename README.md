@@ -99,7 +99,7 @@ for current results, [`android/AMAZON-RELEASE.md`](android/AMAZON-RELEASE.md) fo
 release steps, and [`android/FIRE-GRAPHICS-INVESTIGATION.md`](android/FIRE-GRAPHICS-INVESTIGATION.md)
 for the earlier tour-timer investigation.
 
-The Capacitor Android shell uses the same marketing version (`1.3.3`) as
+The Capacitor Android shell uses the same marketing version (`1.4.0`) as
 `package.json` and iOS, and the same positive native build number as iOS
 `CURRENT_PROJECT_VERSION`. Gradle stops if those values drift. Android keeps the
 existing low-GPU profile: Android WebViews use 2K textures, reduced blended star

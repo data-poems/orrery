@@ -97,6 +97,9 @@ All notable changes to Orrery are documented here.
 
 ### Changed
 
+- Version 1.4.0, shared native build 791 (790 is an iOS-only build of 1.3.3):
+  the opening tour from outside the Oort cloud and the plainer controls in the
+  iPhone, iPad and Android apps.
 - Version 1.3.3, shared native build 789: the first app build with the
   opening tour, picking, narrow-screen and near-Earth feed changes listed
   under Fixed below. Android 1.3.3 (789) was released November 26, 2026: GitHub release v1.3.3, the

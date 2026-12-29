@@ -6,18 +6,30 @@
 /** Camera distance from the Sun at and below which the haze is not drawn. */
 const OORT_FADE_NEAR = 30;
 /** Camera distance from the Sun from which the haze is at full strength. */
-const OORT_FADE_FAR = 2000;
+const OORT_FADE_FAR = 900;
 
 /**
- * How strongly the haze is drawn for a camera this far from the Sun: full from
- * the cloud's inner edge outward, thinning evenly with each step inward so it
- * still surrounds the planets' orbits as they come into view, and gone by the
- * time Neptune's orbit fills the screen.
+ * How strongly the haze is drawn for a camera this far from the Sun: full while
+ * the planets' orbits come into view inside it, thinning evenly with each step
+ * inward from there, and gone by the time Neptune's orbit fills the screen.
  */
 export function oortVisibility(cameraDistance: number): number {
   if (cameraDistance <= OORT_FADE_NEAR) return 0;
   const x = Math.min(1, Math.log(cameraDistance / OORT_FADE_NEAR) / Math.log(OORT_FADE_FAR / OORT_FADE_NEAR));
   return x * x * (3 - 2 * x);
+}
+
+/**
+ * The closest the shell is drawn, in its own outer radii from the camera to the
+ * Sun, for a camera `cameraDistance` from the Sun. The drawn distance is this
+ * and the true one combined as the sides of a right triangle, so far outside
+ * the shell is at its true size, and inside it keeps opening evenly with each
+ * step inward instead of jumping to the same haze everywhere. A tall screen is
+ * narrow, so the shell stands further back to keep its shape in view.
+ */
+export function oortStandoff(cameraDistance: number, aspect: number): number {
+  const steps = Math.log10(Math.max(1, cameraDistance / 30));
+  return (0.6 + 0.35 * steps) * Math.sqrt(Math.max(1, 1 / aspect));
 }
 
 /** Small repeatable random generator, so the cloud looks the same every time. */

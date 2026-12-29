@@ -559,8 +559,9 @@ export function OrbitRing({ planet, T, dim, highlighted, cameraDistance = 0 }: {
 }) {
   const orbitT = orbitPathEpoch(T);
   const pts = useMemo(() => orbitPath(planet, orbitT), [planet, orbitT]);
-  // Fade out orbit rings — invisible from deep space (Oort/tour start)
-  const farFade = cameraDistance > 200 ? Math.max(0, 1 - (cameraDistance - 200) / 400) : 1;
+  // Fade out orbit rings with distance. They last to 5,000 so the Oort view and
+  // the tour show the system in the middle of the cloud.
+  const farFade = cameraDistance > 200 ? Math.max(0, 1 - Math.log(cameraDistance / 200) / Math.log(25)) : 1;
   if (farFade <= 0) return null;
   const baseWidth = highlighted ? 1.4 : dim ? 0.5 : 0.8;
   const baseOpacity = (highlighted ? 0.75 : dim ? 0.35 : 0.45) * farFade;

@@ -507,18 +507,16 @@ export default function Panels(props: PanelProps) {
   // Pale Blue Dot: a single quiet Sagan caption the first time you pull the
   // camera far enough out that the planets become a speck. Earned, not nagged —
   // fires once per session, auto-dismisses, never blocks input.
-  const [paleBlueDot, setPaleBlueDot] = useState(false);
-  const paleBlueShownRef = useRef(false);
+  // Not during the opening tour: it starts this far out by itself, and one that
+  // starts while the caption is up takes the screen from it.
+  const [paleBlueDot, setPaleBlueDot] = useState<'waiting' | 'showing' | 'done'>('waiting');
+  if (paleBlueDot === 'waiting' && !observatoryMode && !cinematic && cameraDistance > 5000) setPaleBlueDot('showing');
+  if (paleBlueDot === 'showing' && cinematic) setPaleBlueDot('done');
   useEffect(() => {
-    // Not during the opening tour: it starts this far out by itself.
-    if (paleBlueShownRef.current || observatoryMode || cinematic || cameraDistance <= 5000) return;
-    paleBlueShownRef.current = true;
-    // Defer past the synchronous effect body (avoids cascading-render lint and
-    // lets the fade-in animation mount cleanly).
-    const show = window.setTimeout(() => setPaleBlueDot(true), 0);
-    const hide = window.setTimeout(() => setPaleBlueDot(false), 9000);
-    return () => { window.clearTimeout(show); window.clearTimeout(hide); };
-  }, [cameraDistance, cinematic, observatoryMode]);
+    if (paleBlueDot !== 'showing') return;
+    const hide = window.setTimeout(() => setPaleBlueDot('done'), 9000);
+    return () => window.clearTimeout(hide);
+  }, [paleBlueDot]);
   // The SidePanel + '?' shortcut open these dialogs via window events.
   // About and Keyboard shortcuts are opened from the Controls panel, which
   // closes to make room. Closing the dialog goes back to it.
@@ -969,7 +967,7 @@ export default function Panels(props: PanelProps) {
         accentRgb={accentRgb}
       />
       {/* ── Pale Blue Dot (deep zoom-out reward) ── */}
-      {paleBlueDot && (
+      {paleBlueDot === 'showing' && (
         <div
           style={{
             position: 'fixed',

@@ -41,8 +41,8 @@ public class GraphicsTourTest {
                 assertTrue("Tour control appeared", SystemClock.elapsedRealtime() < deadline);
                 SystemClock.sleep(500);
             }
-            // Dismiss only the first-run presentation, preserving all scene content.
-            evaluate(scenario, "localStorage.setItem('orrery.cinematic-seen.v1','1')");
+            // Dismiss only the opening presentation, preserving all scene content.
+            evaluate(scenario, "localStorage.setItem('orrery.opened-at.v1',String(Date.now()))");
             assertEquals("true", evaluate(scenario, "(()=>{const b=document.querySelector('button[aria-label=\"Start ambient tour\"]');b.click();return true})()"));
             SystemClock.sleep(1000);
             long started = SystemClock.elapsedRealtime();

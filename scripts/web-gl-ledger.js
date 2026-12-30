@@ -1,9 +1,9 @@
 // Injected before page scripts by web-tour-probe.mjs and web-layer-probe.mjs.
 // Counts every WebGL object the page creates and deletes, buffer bytes, shader
 // links and React commits per renderer, so a run can tell churn from retention.
-// It also marks the opening cinematic as seen so runs start interactive.
+// It also marks the app as just opened so runs start without the opening tour.
 (() => {
-  try { localStorage.setItem('orrery.cinematic-seen.v1', '1'); } catch {}
+  try { localStorage.setItem('orrery.opened-at.v1', String(Date.now())); } catch {}
   const L = { created: {}, deleted: {}, live: {}, bufferBytes: 0, bufferUploadBytes: 0,
     texBytes: 0, links: 0, compiles: 0, draws: 0, frames: 0, sizeHist: {} };
   window.__glLedger = L;

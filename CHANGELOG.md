@@ -6,6 +6,17 @@ All notable changes to Orrery are documented here.
 
 ### Fixed
 
+- Replaying the opening tour shows the whole Oort cloud. The camera pulls back
+  to the first frame, outside the cloud, and only then does the flight begin.
+  The two used to run together, so a replay turned around at the edge of the
+  mist, and a replay is all that people updating from an earlier version see.
+  On a phone the tour also opens as far out as it was meant to: the limit on
+  zooming by hand held it closer in.
+- The Explore panel keeps its full width on an iPhone held sideways and on an
+  iPhone Duo. The space beside the screen's edge came out of the panel's 320
+  points, which broke words such as "constellations" in two.
+- Folding an iPhone Duo shut from half open no longer leaves the planets
+  stretched until it is opened again.
 - The Explore panel fits a phone screen without scrolling and is as tall as
   its contents instead of the whole window. Views are five across; the
   random destination, the tour, the eight things to show and About are two
@@ -82,7 +93,7 @@ All notable changes to Orrery are documented here.
   - Near-Earth objects are drawn near Earth, and one whose orbit cannot be
     fetched no longer gets an invented orbit line. The dots stay small on
     screen, so none looks like a moon beside Earth.
-  - The Moon's phase name is centred on its phase.
+  - The Moon's phase name is centered on its phase.
   - The five spacecraft are at their mid-2026 distances and directions.
   - Moon counts: Jupiter 115, Saturn 293, Uranus 29.
   - Fifty meteor showers had an invented window of five degrees either side
@@ -100,12 +111,16 @@ All notable changes to Orrery are documented here.
 
 ### Changed
 
+- Version 1.4.1, shared native build 793, for Android: the replayed tour, the
+  phone's opening distance and the Explore panel's width, listed first under
+  Fixed. The same fixes, with the iPhone Duo one, are in iOS 1.4.0 (792), an
+  iOS-only build sent to App Review on December 29, 2026.
 - Version 1.4.0, shared native build 791 (790 is an iOS-only build of 1.3.3):
   the opening tour from outside the Oort cloud and the plainer controls in the
   iPhone, iPad and Android apps. Android 1.4.0 (791) was released December 29,
   2026: GitHub release v1.4.0, the direct download and the hosted F-Droid
-  repository. iOS 1.4.0 (791) was uploaded to TestFlight the same day; it has
-  not been sent to App Review.
+  repository. iOS 1.4.0 (791) was uploaded to TestFlight the same day and was
+  replaced by 792 before App Review.
 - Version 1.3.3, shared native build 789: the first app build with the
   opening tour, picking, narrow-screen and near-Earth feed changes listed
   under Fixed below. Android 1.3.3 (789) was released November 26, 2026: GitHub release v1.3.3, the

@@ -264,13 +264,47 @@ export function cinematicPose(t: number, earth: Vec3, view: CinematicView = WIDE
 }
 
 /**
- * Seconds a replay takes to pull back from wherever the camera was onto the
- * path. The further in the camera starts, the longer the pull-back, so it
- * stays near one decade of zoom per second instead of snapping out.
+ * Seconds a replay takes to pull back from wherever the camera was to the
+ * opening frame. The further in the camera starts, the longer the pull-back,
+ * so it stays near one decade of zoom per second instead of snapping out.
+ * Zero when the camera is already there: on launch it waits on that frame
+ * while the scene loads.
  */
-export function cinematicEntrySeconds(entry: OrbitPose): number {
-  const decades = Math.abs(Math.log10(START_DIST) - Math.log10(Math.max(1e-3, entry.dist)));
+export function cinematicEntrySeconds(entry: OrbitPose, opening: OrbitPose): number {
+  const decades = Math.abs(Math.log10(opening.dist) - Math.log10(Math.max(1e-3, entry.dist)));
+  const turn = Math.max(Math.abs(opening.az - entry.az), Math.abs(opening.el - entry.el));
+  if (decades < 0.01 && turn < 0.01) return 0;
   return Math.max(1.5, Math.min(6, 1 + 0.9 * decades));
+}
+
+/** Where a tour started from, and how long it takes to reach the opening frame. */
+export interface CinematicEntry {
+  pose: OrbitPose;
+  seconds: number;
+}
+
+/** Capture the camera as a tour starts. Do this once per run: see alignAzimuth. */
+export function cinematicEntryFrom(camera: OrbitPose, earth: Vec3, view: CinematicView = WIDE_VIEW): CinematicEntry {
+  const opening = cinematicPose(0, earth, view);
+  const pose = alignAzimuth(camera, opening.az);
+  return { pose, seconds: cinematicEntrySeconds(pose, opening) };
+}
+
+/**
+ * The tour `elapsed` seconds after it was started. A replay first pulls back
+ * to the opening frame, outside the Oort cloud, and only then does the path's
+ * own clock `t` run. Both used to run at once, so the path was already inside
+ * the cloud before the pull-back reached it and a replay never showed the
+ * whole shell.
+ */
+export function cinematicFlight(
+  elapsed: number, entry: CinematicEntry, earth: Vec3, view: CinematicView = WIDE_VIEW,
+): { t: number; pose: OrbitPose } {
+  if (elapsed < entry.seconds) {
+    return { t: 0, pose: blendPose(entry.pose, cinematicPose(0, earth, view), smoothstep(elapsed / entry.seconds)) };
+  }
+  const t = Math.min(CINEMATIC_DURATION, elapsed - entry.seconds);
+  return { t, pose: cinematicPose(t, earth, view) };
 }
 
 /**

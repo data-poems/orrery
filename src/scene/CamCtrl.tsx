@@ -13,10 +13,9 @@ import {
   CINEMATIC_PHASES,
   FOCUS_AZIMUTH,
   FOCUS_ELEVATION,
-  alignAzimuth,
-  blendPose,
   cameraToPose,
-  cinematicEntrySeconds,
+  cinematicEntryFrom,
+  cinematicFlight,
   cinematicPhaseAt,
   cinematicPose,
   cinematicViewFor,
@@ -24,8 +23,8 @@ import {
   planetFocusDistance,
   portraitFit,
   poseToCamera,
-  smoothstep,
   sunlitAzimuth,
+  type CinematicEntry,
   type OrbitPose,
 } from '../lib/cinematicPath';
 import type { CamPreset, FocusTarget } from '../lib/kepler';
@@ -128,8 +127,8 @@ export default function CamCtrl({
   const diagFramesRef = useRef(0);
   const diagLastTRef = useRef(0);
   const diagFpsRef = useRef(0);
-  // Cinematic tour state: seconds into the flight, the pose the camera had
-  // when the flight began (a replay swings in from there), the phase last
+  // Cinematic tour state: seconds since the tour was started, the pose the
+  // camera had then (a replay pulls back from there), the phase last
   // announced, and whether the landing was reported.
   // An eased pan toward a sky aim (see aimGlideMs): pan and tilt angles at the
   // start and end, seconds elapsed and seconds in all. `glidedAim` remembers
@@ -139,8 +138,8 @@ export default function CamCtrl({
   const glidedAim = useRef(false);
   const aimGlideMsRef = useRef(aimGlideMs);
   aimGlideMsRef.current = aimGlideMs;
-  const tourT = useRef(0);
-  const tourEntry = useRef<OrbitPose | null>(null);
+  const tourElapsed = useRef(0);
+  const tourEntry = useRef<CinematicEntry | null>(null);
   const tourPhase = useRef(-1);
   const tourDone = useRef(false);
   // A headset owns the camera, so the flight cannot play in a VR session. If
@@ -150,7 +149,7 @@ export default function CamCtrl({
     if (inXR && cinematic) onUserGrabDuringCinematic?.();
   }, [inXR, cinematic, onUserGrabDuringCinematic]);
   useEffect(() => {
-    tourT.current = 0;
+    tourElapsed.current = 0;
     tourEntry.current = null;
     tourPhase.current = -1;
     tourDone.current = false;
@@ -413,38 +412,37 @@ export default function CamCtrl({
       let pose: OrbitPose;
       if (!cinematicPlaying) {
         // Still loading: wait on the opening frame, out in deep space.
-        tourT.current = 0;
+        tourElapsed.current = 0;
         tourEntry.current = null;
         pose = cinematicPose(0, earth, view);
       } else {
         if (!tourEntry.current) {
-          tourEntry.current = alignAzimuth(
+          tourEntry.current = cinematicEntryFrom(
             cameraToPose(
               camera.position.toArray() as [number, number, number],
               ctrl.target.toArray() as [number, number, number],
             ),
-            cinematicPose(0, earth, view).az,
+            earth,
+            view,
           );
+          // Reduced motion shows stills, so there is no pull-back to wait for.
+          if (PREFERS_REDUCED_MOTION) tourEntry.current.seconds = 0;
         }
         // A long frame (tab switch, GC pause) must not skip the flight ahead.
-        tourT.current = Math.min(CINEMATIC_DURATION, tourT.current + Math.min(dt, 0.1));
-        const t = tourT.current;
+        tourElapsed.current += Math.min(dt, 0.1);
+        // A replay starts wherever the camera was: it pulls back to the opening
+        // frame first, and the path's clock waits until it is there.
+        const flight = cinematicFlight(tourElapsed.current, tourEntry.current, earth, view);
+        const t = flight.t;
         const phaseIdx = cinematicPhaseAt(t);
         if (phaseIdx !== tourPhase.current) {
           tourPhase.current = phaseIdx;
           onCinematicPhase?.(phaseIdx);
         }
-        if (PREFERS_REDUCED_MOTION) {
-          // No flight: one still per phase.
-          pose = cinematicPose(CINEMATIC_PHASES[phaseIdx].still, earth, view);
-        } else {
-          // A replay starts wherever the camera was; swing onto the path.
-          pose = blendPose(
-            tourEntry.current,
-            cinematicPose(t, earth, view),
-            smoothstep(t / cinematicEntrySeconds(tourEntry.current)),
-          );
-        }
+        // Reduced motion: no flight, one still per phase.
+        pose = PREFERS_REDUCED_MOTION
+          ? cinematicPose(CINEMATIC_PHASES[phaseIdx].still, earth, view)
+          : flight.pose;
         if (t >= CINEMATIC_DURATION && !tourDone.current) {
           tourDone.current = true;
           onCinematicDone?.();
@@ -545,7 +543,10 @@ export default function CamCtrl({
       enableDamping
       dampingFactor={0.08}
       minDistance={0.05}
-      maxDistance={200000}
+      // On a phone the tour opens further out than anyone can zoom by hand.
+      // The limit would pull that frame in, and the tour would then take the
+      // camera for one that still has to pull back.
+      maxDistance={cinematic ? Infinity : 200000}
       autoRotate={!inXR && !PREFERS_REDUCED_MOTION && !cinematic && !aimAtSphere && (camPreset?.autoRotate || false)}
       autoRotateSpeed={camPreset?.autoRotate ? 0.1 : 0}
       rotateSpeed={OBSERVATORY_MODE ? -1 : 1}

@@ -51,6 +51,20 @@ Built for learners, stargazers, educators, and anyone who wants to explore scale
 
 Questions or feedback: luke@lukesteuber.com
 
+#### Description changes for the version after 1.4.0
+
+The text above is what 1.4.0 was submitted with. The next version plays the
+opening again after an hour away, and the panel is called Explore since 1.4.0.
+Change these two lines here, in `APP_STORE_CONNECT_PASTE_SHEET.md`, in
+`app-store-listing.md` and in App Store Connect:
+
+- "Start with a cinematic opening on your first visit, then return directly to
+  an interactive view" becomes "Start with a cinematic opening, then explore an
+  interactive view".
+- "First-visit cinematic tour from deep space to Earth, replayable from
+  Controls" becomes "Cinematic tour from deep space to Earth, replayable from
+  Explore".
+
 #### What to Test (TestFlight)
 
 1.3.0 (786): built with the iOS 27 SDK, and ready for iPhone Duo.

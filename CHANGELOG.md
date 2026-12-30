@@ -14,6 +14,9 @@ All notable changes to Orrery are documented here.
 
 ### Fixed
 
+- The Pale Blue Dot line goes away after nine seconds, and at once when the tour
+  starts. Moving the camera while it was up canceled its timer, so it stayed on
+  screen until Orrery was opened again.
 - Replaying the opening tour shows the whole Oort cloud. The camera pulls back
   to the first frame, outside the cloud, and only then does the flight begin.
   The two used to run together, so a replay turned around at the edge of the

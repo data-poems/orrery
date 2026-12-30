@@ -1,33 +1,72 @@
-const CINEMATIC_SEEN_STORAGE_ID = 'orrery.cinematic-seen.v1';
+const OPENED_AT_STORAGE_ID = 'orrery.opened-at.v1';
+
+/** The opening tour plays again once it has been this long. */
+export const TOUR_AGAIN_AFTER_MS = 60 * 60 * 1000;
 
 type LaunchStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
-export interface CinematicLaunchOptions {
+export interface LaunchTourOptions {
   observatoryMode: boolean;
   prefersReducedMotion: boolean;
+  now: number;
+}
+
+/** Remembers when the app was opened, or came back after a long absence. */
+export function rememberOpened(storage: LaunchStorage | null, now: number): void {
+  try {
+    storage?.setItem(OPENED_AT_STORAGE_ID, String(now));
+  } catch {
+    // Private browsing and managed devices can reject persistent storage.
+  }
 }
 
 /**
- * Claims the one automatic cinematic opportunity before React mounts. Persisting
- * first keeps an interrupted tour, or a first launch with Reduce Motion enabled,
- * from turning into an unexpected automatic tour on a later visit.
+ * Decides, once per load and before React mounts, whether the opening tour
+ * plays: on a first visit, and whenever the last load was over an hour ago. A
+ * reload within the hour opens straight into the interactive view, so an
+ * interrupted tour does not start over.
  *
- * If storage is unavailable, skip the automatic tour. That is the only way to
- * preserve the at-most-once promise when the handled state cannot be persisted.
+ * If storage is unavailable, skip the tour. Nothing could tell a reload from a
+ * new visit, and it would play on every load.
  */
-export function claimFirstVisitCinematic(
+export function claimLaunchTour(
   storage: LaunchStorage | null,
-  options: CinematicLaunchOptions,
+  { observatoryMode, prefersReducedMotion, now }: LaunchTourOptions,
 ): boolean {
-  if (options.observatoryMode || !storage) return false;
+  if (observatoryMode || !storage) return false;
   try {
-    // Keep the original key so people who completed the cinematic in an older
-    // build are treated as returning visitors after this lifecycle fix.
-    if (storage.getItem(CINEMATIC_SEEN_STORAGE_ID) === '1') return false;
-    storage.setItem(CINEMATIC_SEEN_STORAGE_ID, '1');
-    return !options.prefersReducedMotion;
+    const openedAt = Number(storage.getItem(OPENED_AT_STORAGE_ID) ?? NaN);
+    storage.setItem(OPENED_AT_STORAGE_ID, String(now));
+    // A missing, damaged or future time (the clock was set back) is not recent.
+    const recent = openedAt <= now && now - openedAt < TOUR_AGAIN_AFTER_MS;
+    return !recent && !prefersReducedMotion;
   } catch {
-    // Private browsing and managed devices can reject persistent storage.
     return false;
   }
+}
+
+type PageVisibility = Pick<Document, 'visibilityState' | 'addEventListener' | 'removeEventListener'>;
+
+/**
+ * Calls back when the page is shown again after an hour or more out of sight.
+ * A phone keeps the app in memory, so coming back to it is often not a load.
+ * Time spent looking at the app never counts: nobody is interrupted.
+ */
+export function watchLongAbsence(
+  page: PageVisibility,
+  onReturn: () => void,
+  now: () => number = Date.now,
+): () => void {
+  let hiddenAt = page.visibilityState === 'hidden' ? now() : null;
+  const onChange = () => {
+    if (page.visibilityState === 'hidden') {
+      hiddenAt ??= now();
+      return;
+    }
+    const since = hiddenAt;
+    hiddenAt = null;
+    if (since !== null && now() - since >= TOUR_AGAIN_AFTER_MS) onReturn();
+  };
+  page.addEventListener('visibilitychange', onChange);
+  return () => page.removeEventListener('visibilitychange', onChange);
 }

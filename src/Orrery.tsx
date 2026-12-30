@@ -8,7 +8,7 @@
  * Sky-mode hint and a Sky-toggle pulse.
  */
 
-import { useEffect, useState, useRef, useMemo, useCallback, Suspense, lazy } from 'react';
+import { useEffect, useEffectEvent, useState, useRef, useMemo, useCallback, Suspense, lazy } from 'react';
 import { Canvas } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ALL_BODIES, CAMS, CAM_PRESET_LAYER_EFFECTS, camIndex } from './data/planets';
@@ -38,7 +38,7 @@ import ObservatoryTour from './ui/ObservatoryTour';
 import { OBSERVATORY_TOUR_GLIDE_MS } from './lib/observatoryTour';
 import { IS_ANDROID } from './lib/platform';
 import { PREFERS_REDUCED_MOTION } from './lib/motion';
-import { claimFirstVisitCinematic } from './lib/launchExperience';
+import { claimLaunchTour, rememberOpened, watchLongAbsence } from './lib/launchExperience';
 import { CINEMATIC_PHASES, portraitFit } from './lib/cinematicPath';
 import { restoreHudControlFocus } from './lib/hudFocus';
 import { createReviewPromptCoordinator } from './lib/reviewPrompt';
@@ -64,6 +64,9 @@ const ZOOM_LADDER = ['Sun', 'Inner', 'System', 'Outer', 'Kuiper', 'Oort', 'Stell
 /** Area label for each rung of ZOOM_LADDER, matching the preset labels. */
 const AREA_LABEL_BY_RUNG = ['Inner', 'Inner System', 'Full System', 'Outer System', 'Kuiper Belt', 'Oort Cloud', 'Deep Space'];
 
+/** About or Keyboard shortcuts, while open. */
+const OPEN_DIALOG = '[role="dialog"][aria-modal="true"]:not(#orrery-controls-panel)';
+
 /** Pause between the tour landing on Earth and the sky reveal. */
 const SKY_REVEAL_DELAY_MS = 1400;
 
@@ -75,14 +78,14 @@ function persistentStorage(): Storage | null {
   }
 }
 
-// Claim the automatic tour once at app bootstrap, outside React's Strict Mode
-// render cycle. This persists the handled state before an interrupted tour can
-// accidentally become a second-launch tour.
-const LAUNCH_STARTS_CINEMATIC = claimFirstVisitCinematic(
+// Decide once at app bootstrap, outside React's Strict Mode render cycle. This
+// stores the time of this load before anything can interrupt the tour.
+const LAUNCH_STARTS_CINEMATIC = claimLaunchTour(
   persistentStorage(),
   {
     observatoryMode: OBSERVATORY_MODE,
     prefersReducedMotion: PREFERS_REDUCED_MOTION,
+    now: Date.now(),
   },
 );
 
@@ -295,8 +298,9 @@ function OrreryInner() {
   const sceneReady = useMemo(() => {
     return Object.values(loadingTasks).every(v => v) && canvasCreated;
   }, [loadingTasks, canvasCreated]);
-  // First-time visitors get the cinematic unless reduced motion or Observatory
-  // mode says otherwise. Returning visitors land in a useful interactive view.
+  // The first visit, and any visit over an hour after the last, opens with the
+  // cinematic unless reduced motion or Observatory mode says otherwise. Coming
+  // back sooner lands in a useful interactive view.
   const [cinematic, setCinematic] = useState(launchStartsCinematic);
   const [navStack, setNavStack] = useState<string[]>(['Solar System']);
   const [selMoonIdx, setSelMoonIdx] = useState<number | null>(null);
@@ -632,6 +636,18 @@ function OrreryInner() {
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, []);
+
+  // Back after an hour or more in the background: open with the tour, as a
+  // load would. Not in a headset, where the tour cannot move the camera, and
+  // not over a page someone left open to read.
+  const openAgain = useEffectEvent(() => {
+    if (OBSERVATORY_MODE || PREFERS_REDUCED_MOTION) return;
+    if (xrStoreRef.current?.getState().session) return;
+    if (document.querySelector(OPEN_DIALOG)) return;
+    rememberOpened(persistentStorage(), Date.now());
+    startCinematicTour();
+  });
+  useEffect(() => watchLongAbsence(document, () => openAgain()), []);
 
   // Observatory mode: anchor camera at Earth's position via the Earth Observer preset.
   // Fires once — `observatoryEntered` ref prevents re-entry on subsequent renders.
@@ -1138,7 +1154,7 @@ function OrreryInner() {
       }
 
       // While About or Keyboard shortcuts is open, the scene's shortcuts wait.
-      if (document.querySelector('[role="dialog"][aria-modal="true"]:not(#orrery-controls-panel)')) return;
+      if (document.querySelector(OPEN_DIALOG)) return;
 
       if (k === 'f') {
         startCinematicTour();

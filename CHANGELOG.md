@@ -4,6 +4,14 @@ All notable changes to Orrery are documented here.
 
 ## Unreleased
 
+### Changed
+
+- The opening tour plays again when it has been an hour or more since Orrery
+  was last opened. It used to play on the first visit only. Coming back to an
+  app or a tab that sat in the background for an hour plays it too. Time spent
+  looking at Orrery does not count, so it never cuts in. Reduced motion still
+  keeps it from starting by itself.
+
 ### Fixed
 
 - Replaying the opening tour shows the whole Oort cloud. The camera pulls back

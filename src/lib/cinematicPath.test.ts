@@ -7,7 +7,9 @@ import {
   alignAzimuth,
   blendPose,
   cameraToPose,
+  cinematicEntryFrom,
   cinematicEntrySeconds,
+  cinematicFlight,
   cinematicLandingAzimuth,
   cinematicPhaseAt,
   cinematicPose,
@@ -220,8 +222,9 @@ describe('pose helpers', () => {
   });
 
   it('a replay pulls back for longer the closer in it starts', () => {
-    const near = cinematicEntrySeconds({ center: [1, 0, 0], dist: 0.5, az: 0, el: 0.4 });
-    const far = cinematicEntrySeconds({ center: [0, 0, 0], dist: 60000, az: 0, el: 0.4 });
+    const opening = cinematicPose(0, EARTH);
+    const near = cinematicEntrySeconds({ center: [1, 0, 0], dist: 0.5, az: 0, el: 0.4 }, opening);
+    const far = cinematicEntrySeconds({ center: [0, 0, 0], dist: 60000, az: 0, el: 0.4 }, opening);
     expect(near).toBeGreaterThan(far);
     expect(near).toBeLessThanOrEqual(6);
     expect(far).toBe(1.5);
@@ -246,21 +249,60 @@ describe('pose helpers', () => {
 
   it('a replay from the far side of the path never flips direction', () => {
     // Start a replay from every direction around Earth, including directly
-    // opposite the opening view, and follow the blended camera frame by frame.
+    // opposite the opening view, and follow the camera frame by frame.
     for (let az = -Math.PI; az < Math.PI; az += Math.PI / 16) {
-      const raw = cameraToPose(
-        [EARTH[0] + 0.5 * Math.cos(0.4) * Math.cos(az), EARTH[1] + 0.5 * Math.sin(0.4), EARTH[2] + 0.5 * Math.cos(0.4) * Math.sin(az)],
-        EARTH,
-      );
-      const entry = alignAzimuth(raw, cinematicPose(0, EARTH).az);
-      const seconds = cinematicEntrySeconds(entry);
-      let prev = poseToCamera(entry);
-      for (let t = FRAME; t <= seconds + 0.5; t += FRAME) {
-        const k = Math.max(0, Math.min(1, t / seconds));
-        const cam = poseToCamera(blendPose(entry, cinematicPose(t, EARTH), k * k * (3 - 2 * k)));
+      const entry = cinematicEntryFrom(nearEarth(az), EARTH);
+      let prev = poseToCamera(entry.pose);
+      for (let s = FRAME; s <= entry.seconds + 2; s += FRAME) {
+        const cam = poseToCamera(cinematicFlight(s, entry, EARTH).pose);
         expect(angleBetween(forward(prev.pos, prev.look), forward(cam.pos, cam.look))).toBeLessThan(4);
         prev = cam;
       }
     }
+  });
+});
+
+/** The camera half a unit from Earth, as it is after the tour has landed. */
+function nearEarth(az: number) {
+  return cameraToPose(
+    [EARTH[0] + 0.5 * Math.cos(0.4) * Math.cos(az), EARTH[1] + 0.5 * Math.sin(0.4), EARTH[2] + 0.5 * Math.cos(0.4) * Math.sin(az)],
+    EARTH,
+  );
+}
+
+describe('replaying the tour', () => {
+  for (const [name, aspect] of [['a wide screen', 16 / 9], ['a phone', 1320 / 2868]] as const) {
+    it(`reaches the opening frame before the flight inward begins, on ${name}`, () => {
+      const view = cinematicViewFor(aspect);
+      const opening = cinematicPose(0, EARTH, view);
+      const entry = cinematicEntryFrom(nearEarth(1), EARTH, view);
+      let furthest = 0;
+      for (let s = 0; s <= entry.seconds + CINEMATIC_DURATION; s += FRAME) {
+        const { t, pose } = cinematicFlight(s, entry, EARTH, view);
+        furthest = Math.max(furthest, pose.dist);
+        // The path's clock stands still until the camera is out there.
+        if (s < entry.seconds) expect(t).toBe(0);
+      }
+      expect(furthest / opening.dist).toBeCloseTo(1, 4);
+      // Then it stays outside the cloud for the whole opening, as on launch.
+      const atOpeningEnd = cinematicFlight(entry.seconds + CINEMATIC_OPENING_SECONDS - FRAME, entry, EARTH, view);
+      expect(atOpeningEnd.pose.dist).toBeGreaterThan(OORT_CLOUD.outerRadius * 1.4);
+      expect(cinematicFlight(entry.seconds + CINEMATIC_DURATION, entry, EARTH, view).t).toBe(CINEMATIC_DURATION);
+    });
+  }
+
+  it('never jumps where the pull-back hands over to the flight', () => {
+    const entry = cinematicEntryFrom(nearEarth(1), EARTH);
+    const before = cinematicFlight(entry.seconds - FRAME, entry, EARTH).pose;
+    const after = cinematicFlight(entry.seconds + FRAME, entry, EARTH).pose;
+    expect(Math.abs(Math.log10(before.dist) - Math.log10(after.dist))).toBeLessThan(0.001);
+    expect(Math.abs(before.az - after.az)).toBeLessThan(0.001);
+  });
+
+  it('adds no pull-back on launch, when the camera is waiting on the opening frame', () => {
+    const { pos, look } = poseToCamera(cinematicPose(0, EARTH));
+    const entry = cinematicEntryFrom(cameraToPose(pos, look), EARTH);
+    expect(entry.seconds).toBe(0);
+    expect(cinematicFlight(1, entry, EARTH)).toEqual({ t: 1, pose: cinematicPose(1, EARTH) });
   });
 });

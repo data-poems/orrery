@@ -6,6 +6,15 @@ All notable changes to Orrery are documented here.
 
 ### Fixed
 
+- Replaying the opening tour shows the whole Oort cloud. The camera pulls back
+  to the first frame, outside the cloud, and only then does the flight begin.
+  The two used to run together, so a replay turned around at the edge of the
+  mist, and a replay is all that people updating from an earlier version see.
+- The Explore panel keeps its full width on an iPhone held sideways and on an
+  iPhone Duo. The space beside the screen's edge came out of the panel's 320
+  points, which broke words such as "constellations" in two.
+- Folding an iPhone Duo shut from half open no longer leaves the planets
+  stretched until it is opened again.
 - The Explore panel fits a phone screen without scrolling and is as tall as
   its contents instead of the whole window. Views are five across; the
   random destination, the tour, the eight things to show and About are two
@@ -82,7 +91,7 @@ All notable changes to Orrery are documented here.
   - Near-Earth objects are drawn near Earth, and one whose orbit cannot be
     fetched no longer gets an invented orbit line. The dots stay small on
     screen, so none looks like a moon beside Earth.
-  - The Moon's phase name is centred on its phase.
+  - The Moon's phase name is centered on its phase.
   - The five spacecraft are at their mid-2026 distances and directions.
   - Moon counts: Jupiter 115, Saturn 293, Uranus 29.
   - Fifty meteor showers had an invented window of five degrees either side

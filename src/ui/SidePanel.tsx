@@ -154,7 +154,9 @@ export default function SidePanel({ accent, onAction, layerState, open, onOpenCh
           // below it. Scrolls only if large text makes it taller than the window.
           position: 'fixed', top: 0, right: 0, maxHeight: '100dvh', boxSizing: 'border-box', zIndex: 46,
           borderBottom: '1px solid rgba(255,255,255,0.12)', borderBottomLeftRadius: 14,
-          width: 'min(88vw, 320px)',
+          // The side inset (a phone held sideways, an iPhone Duo's status area)
+          // is added to the width, not taken out of it: the buttons need 320.
+          width: 'min(88vw, 320px + env(safe-area-inset-right,0px))',
           padding: '10px 14px calc(env(safe-area-inset-bottom,0px) + 14px)',
           paddingTop: 'calc(env(safe-area-inset-top,0px) + 10px)',
           paddingRight: 'calc(14px + env(safe-area-inset-right,0px))',

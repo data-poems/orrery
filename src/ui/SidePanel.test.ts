@@ -18,6 +18,14 @@ describe('SidePanel controlled state', () => {
     expect(renderPanel(false)).toContain('transform:translateX(100%)');
   });
 
+  it('adds a side inset to its width instead of squeezing the buttons', () => {
+    // An iPhone held sideways, or an iPhone Duo's status area. Taken out of
+    // the width, it broke words such as "constellations" in two.
+    const html = renderPanel(true);
+    expect(html).toContain('width:min(88vw, 320px + env(safe-area-inset-right,0px))');
+    expect(html).toContain('padding-right:calc(14px + env(safe-area-inset-right,0px))');
+  });
+
   it('lets enlarged control labels grow their rows and scale buttons wrap', () => {
     const doc = document.implementation.createHTMLDocument();
     doc.body.innerHTML = renderPanel(true);

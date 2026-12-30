@@ -35,7 +35,12 @@ export default function DuoViewOffset({ layout }: { layout: DuoLayout }) {
     return () => {
       cam.clearViewOffset();
       cam.manual = false;
-      cam.aspect = width / height;
+      // The canvas's size now, not when the offset was set. Folding shut can
+      // change the pose and the size together, and the resize handler has
+      // already skipped the camera because it was manual, so nothing else
+      // would correct the old shape's aspect.
+      const now = get().size;
+      cam.aspect = now.width / now.height;
       cam.updateProjectionMatrix();
       invalidate();
     };

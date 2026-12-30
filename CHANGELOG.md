@@ -10,7 +10,10 @@ All notable changes to Orrery are documented here.
   was last opened. It used to play on the first visit only. Coming back to an
   app or a tab that sat in the background for an hour plays it too. Time spent
   looking at Orrery does not count, so it never cuts in. Reduced motion still
-  keeps it from starting by itself.
+  keeps it from starting by itself. This and the Pale Blue Dot fix below have
+  been on orrery.solar since December 30, 2026. No app build has them yet: they
+  are held for the version after iOS 1.4.0, on iPhone, iPad and Android
+  together, with native build number 794 or higher.
 
 ### Fixed
 

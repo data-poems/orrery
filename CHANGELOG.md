@@ -10,6 +10,8 @@ All notable changes to Orrery are documented here.
   to the first frame, outside the cloud, and only then does the flight begin.
   The two used to run together, so a replay turned around at the edge of the
   mist, and a replay is all that people updating from an earlier version see.
+  On a phone the tour also opens as far out as it was meant to: the limit on
+  zooming by hand held it closer in.
 - The Explore panel keeps its full width on an iPhone held sideways and on an
   iPhone Duo. The space beside the screen's edge came out of the panel's 320
   points, which broke words such as "constellations" in two.

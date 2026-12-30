@@ -543,7 +543,10 @@ export default function CamCtrl({
       enableDamping
       dampingFactor={0.08}
       minDistance={0.05}
-      maxDistance={200000}
+      // On a phone the tour opens further out than anyone can zoom by hand.
+      // The limit would pull that frame in, and the tour would then take the
+      // camera for one that still has to pull back.
+      maxDistance={cinematic ? Infinity : 200000}
       autoRotate={!inXR && !PREFERS_REDUCED_MOTION && !cinematic && !aimAtSphere && (camPreset?.autoRotate || false)}
       autoRotateSpeed={camPreset?.autoRotate ? 0.1 : 0}
       rotateSpeed={OBSERVATORY_MODE ? -1 : 1}

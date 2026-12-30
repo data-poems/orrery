@@ -1,0 +1,1 @@
+Replaying the opening tour now pulls back until the whole Oort cloud is in view before the flight begins. On a phone, the tour also opens as far out as it was meant to. With the phone held sideways, the Explore panel no longer breaks words in two.

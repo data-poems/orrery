@@ -86,8 +86,8 @@ React 19, TypeScript 5.9, Three.js (r183) via @react-three/fiber + @react-three/
 
 ## Android release
 
-Android version **1.4.0 (791)** is available as a signed direct download. It has
-been run on an Android 16 emulator, as an update over 1.3.3 and as a fresh
+Android version **1.4.1 (793)** is available as a signed direct download. It has
+been run on an Android 16 emulator, as an update over 1.4.0 and as a fresh
 install, but not on a Fire tablet, and the drawn Oort cloud adds graphics work.
 Version 1.3.3 (789) passed the one-hour Fire-tablet foreground memory observation
 on November 26, 2026, with no recorded crash or ANR and thermal status 0. Offline
@@ -101,7 +101,7 @@ for current results, [`android/AMAZON-RELEASE.md`](android/AMAZON-RELEASE.md) fo
 release steps, and [`android/FIRE-GRAPHICS-INVESTIGATION.md`](android/FIRE-GRAPHICS-INVESTIGATION.md)
 for the earlier tour-timer investigation.
 
-The Capacitor Android shell uses the same marketing version (`1.4.0`) as
+The Capacitor Android shell uses the same marketing version (`1.4.1`) as
 `package.json` and iOS, and the same positive native build number as iOS
 `CURRENT_PROJECT_VERSION`. Gradle stops if those values drift. Android keeps the
 existing low-GPU profile: Android WebViews use 2K textures, reduced blended star

@@ -111,12 +111,16 @@ All notable changes to Orrery are documented here.
 
 ### Changed
 
+- Version 1.4.1, shared native build 793, for Android: the replayed tour, the
+  phone's opening distance and the Explore panel's width, listed first under
+  Fixed. The same fixes, with the iPhone Duo one, are in iOS 1.4.0 (792), an
+  iOS-only build sent to App Review on December 29, 2026.
 - Version 1.4.0, shared native build 791 (790 is an iOS-only build of 1.3.3):
   the opening tour from outside the Oort cloud and the plainer controls in the
   iPhone, iPad and Android apps. Android 1.4.0 (791) was released December 29,
   2026: GitHub release v1.4.0, the direct download and the hosted F-Droid
-  repository. iOS 1.4.0 (791) was uploaded to TestFlight the same day; it has
-  not been sent to App Review.
+  repository. iOS 1.4.0 (791) was uploaded to TestFlight the same day and was
+  replaced by 792 before App Review.
 - Version 1.3.3, shared native build 789: the first app build with the
   opening tour, picking, narrow-screen and near-Earth feed changes listed
   under Fixed below. Android 1.3.3 (789) was released November 26, 2026: GitHub release v1.3.3, the

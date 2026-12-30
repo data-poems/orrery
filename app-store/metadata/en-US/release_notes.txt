@@ -1,1 +1,6 @@
-Ready for iPhone Duo. Half-open like a laptop, the solar system stands on the top half with the controls below. Held sideways, the scene and the controls each get their own page. Also built for iOS 27.
+The opening tour now starts outside the Oort cloud.
+- The Oort cloud is a shell of mist all the way around the solar system. The tour falls through it to the planets and on to Earth. To see it again, open Explore and tap Replay cinematic tour.
+- The controls are plainer, and the Explore panel fits a phone without scrolling.
+- Moons orbit in their real directions, and Saturn's rings tilt the way they really do.
+- Six comets moved to the right part of the sky.
+- Moon counts, meteor shower dates and spacecraft positions are corrected.

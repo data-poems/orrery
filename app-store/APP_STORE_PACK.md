@@ -16,7 +16,7 @@ This document is the single source of truth for App Store and TestFlight submiss
 | iOS bundle ID | `solar.orrery` |
 | Capacitor app ID | `solar.orrery` |
 | Marketing version | `1.4.0` |
-| Build number | `792` (sent to App Review December 29, 2026; App Store live: 1.3.3) |
+| Build number | `792` (live on the App Store since December 30, 2026) |
 
 ## App Store Metadata Pack
 
